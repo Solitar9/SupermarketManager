@@ -1,0 +1,16 @@
+# File riêng của từng máy ở thư mục gốc repo.
+# sp.be và sp.fe có .gitignore riêng cho Java và Angular
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+
+# ===== Hệ điều hành =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Secret =====
+.env
+.env.*
