@@ -1,0 +1,12 @@
+# Build
+target/
+out/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Cấu hình chứa mật khẩu / secret (chỉ commit application.example.properties)
+src/main/resources/application.properties
+.env
