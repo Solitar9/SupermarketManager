@@ -73,6 +73,7 @@ public abstract class BaseController implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
+            String request = exchange.getRequestMethod() + " " + exchange.getRequestURI().getPath();
             int httpStatus;
             ApiResponse<Object> response;
             try {
@@ -87,14 +88,18 @@ public abstract class BaseController implements HttpHandler {
                 }
                 httpStatus = 200;
                 response = new ApiResponse<>(route.action().apply(exchange));
+                LOG.info(request + " -> " + httpStatus);
             } catch (BaseException e) {
                 int errorCode = e.getErrorCode();
                 String message = e.getMessage() != null ? e.getMessage() : ErrorMessages.getMessage(errorCode);
                 // Mã lỗi trùng mã HTTP (400, 401, 404...) thì dùng luôn, còn lại trả 400
                 httpStatus = errorCode >= 400 && errorCode < 600 ? errorCode : 400;
                 response = new ApiResponse<>(StatusCodeE.ERROR, null, errorCode, message);
+                // Lỗi do người dùng gửi sai (thiếu token, sai dữ liệu...) -> WARNING màu vàng
+                LOG.warning(request + " -> " + httpStatus + " " + message);
             } catch (RuntimeException e) {
-                LOG.log(Level.SEVERE, "Lỗi khi xử lý " + exchange.getRequestURI(), e);
+                // Lỗi do code (bug) -> SEVERE màu đỏ, kèm stack trace
+                LOG.log(Level.SEVERE, request + " -> 500", e);
                 httpStatus = 500;
                 response = new ApiResponse<>(StatusCodeE.ERROR, null, ErrorCodes.INTERNAL_SERVER_ERROR,
                         ErrorMessages.getMessage(ErrorCodes.INTERNAL_SERVER_ERROR));
