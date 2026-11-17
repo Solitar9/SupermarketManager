@@ -1,17 +1,10 @@
 package com.src.Dto.Response;
 
-import com.google.gson.annotations.SerializedName;
-
-// Định dạng token chuẩn OAuth2 (RFC 6749)
+// Kết quả đăng nhập: token, loại token (Bearer) và số giây còn hiệu lực
 public class LoginResponse {
 
-    @SerializedName("access_token")
     private String accessToken;
-
-    @SerializedName("token_type")
     private String tokenType;
-
-    @SerializedName("expires_in")
     private long expiresIn;
 
     public LoginResponse() {

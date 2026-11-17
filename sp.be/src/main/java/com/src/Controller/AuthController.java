@@ -14,7 +14,7 @@ public class AuthController extends BaseController {
     public AuthController(AuthService authService, AuthFilter authFilter) {
         super("/auth", authFilter);
 
-        // POST /api/auth/login: đăng nhập bằng username/password, trả về access_token (JWT)
+        // POST /api/auth/login: đăng nhập bằng username/password, trả về accessToken (JWT)
         post("/login", false, LoginRequest.class,
                 exchange -> authService.login(readBody(exchange, LoginRequest.class)));
 
