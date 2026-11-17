@@ -3,6 +3,7 @@ package com.src;
 import com.src.Controller.AuthController;
 import com.src.Controller.Base.BaseController;
 import com.src.Controller.Filter.AuthFilter;
+import com.src.Controller.Filter.CorsFilter;
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Persistence.Seeder.UserSeeder;
 import com.src.DbContext.Repository.Impl.UserRepository;
@@ -56,6 +57,8 @@ public class Main {
         // JwtProvider tạo/kiểm tra token, AuthFilter đọc token trong header của request
         JwtProvider jwtProvider = new JwtProvider(AppConfig.get("jwt.secret"), AppConstants.JWT_TTL);
         AuthFilter authFilter = new AuthFilter(jwtProvider);
+        // Cho phép FE ở các origin trong cors.allowed-origins gọi API
+        CorsFilter corsFilter = new CorsFilter(AppConfig.get("cors.allowed-origins"));
         //endregion
 
         //region Service
@@ -78,10 +81,10 @@ public class Main {
         //endregion
 
         //region Route và Swagger
-        // Gắn route của từng controller vào server, đồng thời thêm vào tài liệu Swagger
+        // Gắn route của từng controller vào server (kèm filter CORS), đồng thời thêm vào tài liệu Swagger
         OpenAPI openApi = OpenApiConfig.create();
         for (BaseController controller : controllers) {
-            controller.register(server, openApi);
+            controller.register(server, openApi).getFilters().add(corsFilter);
         }
         server.createContext(SwaggerHandler.BASE_PATH, new SwaggerHandler(openApi));
         //endregion

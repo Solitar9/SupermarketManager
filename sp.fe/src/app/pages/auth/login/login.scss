@@ -1,0 +1,46 @@
+:host ::ng-deep .p-password {
+    flex: 1 1 auto;
+}
+
+// Ô nhập cao hơn mặc định để form cân với nút Đăng nhập cỡ lớn
+:host ::ng-deep .login-form {
+    .p-inputtext {
+        padding-block: 0.75rem;
+        font-size: 1rem;
+    }
+
+    .p-inputgroupaddon {
+        min-width: 3rem;
+        color: var(--p-primary-color);
+    }
+
+    .p-button {
+        padding-block: 0.8rem;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+}
+
+.intro-panel {
+    background: linear-gradient(135deg, var(--p-primary-500) 0%, var(--p-primary-700) 100%);
+}
+
+.intro-circle {
+    position: absolute;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.intro-circle-top {
+    width: 22rem;
+    height: 22rem;
+    top: -8rem;
+    right: -8rem;
+}
+
+.intro-circle-bottom {
+    width: 16rem;
+    height: 16rem;
+    bottom: -6rem;
+    left: -6rem;
+}

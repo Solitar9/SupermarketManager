@@ -1,0 +1,81 @@
+<p-toast />
+<app-floating-configurator />
+<div class="min-h-screen flex bg-surface-0 dark:bg-surface-950">
+    <!-- Form đăng nhập -->
+    <div class="w-full lg:w-1/2 flex flex-col px-6 py-8 sm:px-12">
+        <div class="flex flex-1 items-center justify-center py-8">
+            <div class="w-full max-w-md">
+                <div class="flex flex-col items-center text-center mb-10">
+                    <img src="logo.svg" alt="Supermarket Manager" class="w-16 h-16 mb-6" />
+                    <h2 class="text-3xl font-bold text-surface-900 dark:text-surface-0 m-0 mb-3">Chào mừng trở lại</h2>
+                    <p class="text-base text-muted-color m-0">Đăng nhập vào <span class="font-semibold text-primary">Supermarket Manager</span> để tiếp tục</p>
+                </div>
+
+                <form [formGroup]="form" (ngSubmit)="onSubmit()" class="login-form flex flex-col gap-6">
+                    <div class="flex flex-col gap-2">
+                        <label for="username" class="font-medium text-surface-900 dark:text-surface-0">Tên đăng nhập</label>
+                        <p-inputgroup>
+                            <p-inputgroup-addon>
+                                <i class="pi pi-user"></i>
+                            </p-inputgroup-addon>
+                            <input pInputText id="username" formControlName="username" placeholder="Nhập tên đăng nhập" autocomplete="username" [invalid]="!!getError('username')" />
+                        </p-inputgroup>
+                        @if (getError('username')) {
+                            <p-message severity="error" variant="simple" size="small">{{ getError('username') }}</p-message>
+                        }
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="password" class="font-medium text-surface-900 dark:text-surface-0">Mật khẩu</label>
+                        <p-inputgroup>
+                            <p-inputgroup-addon>
+                                <i class="pi pi-lock"></i>
+                            </p-inputgroup-addon>
+                            <p-password inputId="password" formControlName="password" placeholder="Nhập mật khẩu" autocomplete="current-password" [toggleMask]="true" [feedback]="false" [fluid]="true" [invalid]="!!getError('password')" />
+                        </p-inputgroup>
+                        @if (getError('password')) {
+                            <p-message severity="error" variant="simple" size="small">{{ getError('password') }}</p-message>
+                        }
+                    </div>
+
+                    <p-button type="submit" label="Đăng nhập" icon="pi pi-sign-in" iconPos="right" size="large" styleClass="w-full mt-2" [loading]="loading" />
+                </form>
+            </div>
+        </div>
+
+        <div class="text-center text-sm text-muted-color">© {{ currentYear }} Supermarket Manager</div>
+    </div>
+
+    <!-- Giới thiệu hệ thống, chỉ hiện trên màn hình lớn -->
+    <div class="hidden lg:flex lg:w-1/2 p-4">
+        <div class="intro-panel relative overflow-hidden flex flex-1 items-center justify-center rounded-3xl px-12 xl:px-20">
+            <div class="intro-circle intro-circle-top"></div>
+            <div class="intro-circle intro-circle-bottom"></div>
+
+            <div class="relative w-full max-w-xl flex flex-col gap-10">
+                <div class="flex flex-col gap-4">
+                    <span class="inline-flex self-start items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-base font-medium text-white">
+                        <i class="pi pi-shop"></i>
+                        Hệ thống quản lý siêu thị
+                    </span>
+                    <h1 class="!text-5xl font-bold !leading-tight !text-white m-0">Quản lý siêu thị<br />đơn giản và hiệu quả</h1>
+                    <p class="text-xl leading-relaxed text-white/85 m-0">Một nơi để quản lý hàng hoá, bán hàng và theo dõi doanh thu mỗi ngày.</p>
+                </div>
+
+                <div class="flex flex-col gap-4">
+                    @for (feature of features; track feature.title) {
+                        <div class="flex items-center gap-4 rounded-2xl bg-white/10 border border-white/15 p-5">
+                            <span class="flex items-center justify-center w-14 h-14 shrink-0 rounded-xl bg-white text-primary">
+                                <i [class]="feature.icon + ' !text-2xl'"></i>
+                            </span>
+                            <div>
+                                <div class="text-lg font-semibold text-white">{{ feature.title }}</div>
+                                <div class="text-base text-white/80">{{ feature.description }}</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -11,6 +11,10 @@ public final class AppConstants {
     public static final String BEARER_PREFIX = "Bearer ";
     // Tên thuộc tính lưu id user đã đăng nhập trong request
     public static final String ATTR_CURRENT_USER = "currentUser";
+    // Tên thuộc tính lưu các tham số trên đường dẫn (vd {id}) của request
+    public static final String ATTR_PATH_PARAMS = "pathParams";
+    // Header FE gửi kèm khi upload file để BE biết tên file gốc
+    public static final String FILE_NAME_HEADER = "X-File-Name";
 
     public static final Duration JWT_TTL = Duration.ofHours(8);
 
