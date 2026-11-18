@@ -1,0 +1,33 @@
+package com.src.Entity;
+
+import com.src.Shared.Constant.DbSchemas;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "categories", schema = DbSchemas.CATALOG)
+
+public class Categories {
+    @Column(nullable = false, unique = true)
+    private String name; //tên danh mục hàng
+
+    @Column(length = 1000)
+    private String description; //mô tả cho danh mục
+
+    public String getName(){ //lấy tên danh mục
+        return name;
+    }
+
+    public void setName(String name) { //tạo tên cho danh mục hàng mới(hoặc thay đổi tên danh mục hàng cũ)
+        this.name = name;
+    }
+
+    public String getDescription() {  //lấy mô tả của danh mục hàng
+        return description;
+    }
+
+    public void setDescription(String description) { //Tạo mô tả cho danh mục hàng
+        this.description = description;
+    }
+}
