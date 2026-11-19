@@ -10,7 +10,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 
-// Chi tiết từng mặt hàng trong đơn bán, lưu ở bảng sales.order_items
 @Entity
 @Table(name = "order_items", schema = DbSchemas.SALES)
 public class OrderItem extends BaseEntity {
