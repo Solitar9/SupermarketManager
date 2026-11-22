@@ -2,7 +2,6 @@ package com.src.Entity;
 
 import com.src.Entity.Base.BaseEntity;
 import com.src.Shared.Constant.DbSchemas;
-import com.src.Shared.Constant.OrderEnums.PaymentMethod;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
