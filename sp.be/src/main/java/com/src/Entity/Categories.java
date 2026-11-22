@@ -1,5 +1,6 @@
 package com.src.Entity;
 
+import com.src.Entity.Base.BaseEntity;
 import com.src.Shared.Constant.DbSchemas;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,7 +9,7 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "categories", schema = DbSchemas.CATALOG)
 
-public class Categories {
+public class Categories extends BaseEntity { //Class này kế thừa BaseEntity
     @Column(nullable = false, unique = true)
     private String name; //tên danh mục hàng
 
