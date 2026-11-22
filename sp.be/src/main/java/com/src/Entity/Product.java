@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name ="products",schema = DbSchemas.CATALOG)
-public class Products extends BaseEntity {
+public class Product extends BaseEntity {
 
     @Column(name ="code", nullable = false, unique = true)
     private String code;
@@ -18,7 +18,7 @@ public class Products extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
-    private Categories category;
+    private Category category;
 
     @Column(name = "price", precision = 15, scale = 2, nullable = false)
     private BigDecimal price;
@@ -40,7 +40,7 @@ public class Products extends BaseEntity {
         return name;
     }
 
-    public Categories getCategory() {
+    public Category getCategory() {
         return category;
     }
 
@@ -68,7 +68,7 @@ public class Products extends BaseEntity {
         this.name = name;
     }
 
-    public void setCategory(Categories category) {
+    public void setCategory(Category category) {
         this.category = category;
     }
 

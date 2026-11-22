@@ -9,11 +9,12 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "categories", schema = DbSchemas.CATALOG)
 
-public class Categories extends BaseEntity { //Class này kế thừa BaseEntity
-    @Column(nullable = false, unique = true)
+//Class danh mục các mặt hàng
+public class Category extends BaseEntity { //Class này kế thừa BaseEntity
+    @Column(nullable = false, unique = true, length = 100)
     private String name; //tên danh mục hàng
 
-    @Column(length = 1000)
+    @Column(length = 255)
     private String description; //mô tả cho danh mục
 
     public String getName(){ //lấy tên danh mục
