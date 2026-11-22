@@ -6,8 +6,8 @@
 
     <persistence-unit name="supermarket" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
-        <class>com.src.Entity.User</class>
-        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <!-- false: Hibernate tự quét mọi class có @Entity, thêm entity mới không cần khai báo ở đây -->
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
 
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>

@@ -7,7 +7,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "users", schema = DbSchemas.AUTH)
+@Table(name = "users", schema = DbSchemas.AUTH) /*schema: định nghĩa cho các bảng có cùng điểm chung
+                                                    vd: sales.abc, inventory.abc*/
 public class User extends BaseEntity {
 
     @Column(nullable = false, unique = true, length = 50)
