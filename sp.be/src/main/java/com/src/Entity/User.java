@@ -6,7 +6,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
-// Tài khoản đăng nhập, lưu ở bảng auth.users (hệ thống chỉ có ADMIN)
 @Entity
 @Table(name = "users", schema = DbSchemas.AUTH)
 public class User extends BaseEntity {
@@ -14,7 +13,6 @@ public class User extends BaseEntity {
     @Column(nullable = false, unique = true, length = 50)
     private String username;
 
-    // Chỉ lưu mật khẩu đã băm (PasswordHasher), không bao giờ lưu mật khẩu gốc
     @Column(name = "password", nullable = false)
     private String passwordHash;
 
