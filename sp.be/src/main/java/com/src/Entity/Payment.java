@@ -15,20 +15,21 @@ import java.time.LocalDateTime;
 import org.hibernate.annotations.Check;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
-import com.src.Entity.PaymentStatus;
 import com.src.Entity.PaymentMethod;
+import com.src.Entity.PaymentStatus;
+
 // Giao dịch thanh toán của đơn bán, lưu ở bảng sales.payments
 @Entity
 @Table(name = "payments", schema = DbSchemas.SALES)
-@Check(constraints = "amount > 0") // Số tiền thanh toán phải dương
+@Check(constraints = "amount > 0") 
 public class Payment extends BaseEntity {
 
-    // Giao dịch thuộc đơn hàng nào; xoá đơn hàng thì xoá luôn giao dịch thanh toán (CASCADE)
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "orderId", nullable = false)
     private Order order;
 
-    // Phương thức thanh toán (dùng chung với OrderEnums.PaymentMethod)
+    // Phương thức thanh toán (dùng chung với OrderEnums.PaymentMethod
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private PaymentMethod method;

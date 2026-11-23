@@ -19,7 +19,7 @@ import com.src.Entity.PaymentMethod;
 // Đơn hàng bán ra, lưu ở bảng sales.orders
 @Entity
 @Table(name = "orders", schema = DbSchemas.SALES)
-@Check(constraints = "totalAmount >= 0") // Tổng tiền đơn hàng không âm
+@Check(constraints = "totalAmount >= 0") // Tổng tiền đơn hàng lớn hơn bằng 0
 public class Order extends BaseEntity {
 
     // Mã đơn hàng duy nhất
