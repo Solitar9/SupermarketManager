@@ -28,7 +28,7 @@ public class OrderItem extends BaseEntity {
     // Mặt hàng được bán; không cascade để CSDL chặn xoá sản phẩm đã phát sinh đơn hàng
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "productId", nullable = false)
-    private Products product;
+    private Product product;
 
     // Tên sản phẩm tại thời điểm đặt hàng (khớp độ dài 200 với bảng products)
     @Column(nullable = false, length = 200)
@@ -50,11 +50,11 @@ public class OrderItem extends BaseEntity {
         this.order = order;
     }
 
-    public Products getProduct() {
+    public Product getProduct() {
         return product;
     }
 
-    public void setProduct(Products product) {
+    public void setProduct(Product product) {
         this.product = product;
     }
 
