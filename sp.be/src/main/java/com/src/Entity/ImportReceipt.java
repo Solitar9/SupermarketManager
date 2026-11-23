@@ -13,25 +13,24 @@ import java.math.BigDecimal;
 // Phiếu nhập kho, lưu ở schema inventory
 @Entity
 @Table(name = "import_receipts", schema = DbSchemas.INVENTORY)
+//Class quản lý phiếu nhập hàng
 public class ImportReceipt extends BaseEntity {
 
-    @Column(nullable = false, unique = true, length = 50)
+    //Mã hóa đơn
+    @Column(nullable = false, unique = true, length = 30)
     private String code;
 
-    @Column(name = "supplier_name", length = 255)
+    //Nhà cung cấp
+    @Column(name = "supplierName", length = 200, nullable = false)
     private String supplierName;
 
-    @Column(columnDefinition = "TEXT")
+    //Lưu ý (nếu có)
+    @Column(length = 500)
     private String note;
 
-    @Column(name = "total_amount", nullable = false, precision = 15, scale = 2)
-    private BigDecimal total_amount;
-
-    // Quan hệ nhiều-một với User (người tạo phiếu)
-    @ManyToOne(fetch = FetchType.LAZY)
-    // Khóa phụ này sẽ tham chiếu đến khóa chính của User, tức cột id
-    @JoinColumn(name = "created_by", nullable = false)
-    private User createdBy;
+    //Tổng giá nhập
+    @Column(name = "totalAmount", nullable = false, precision = 15, scale = 2)
+    private BigDecimal totalAmount;
 
     // Getters và Setters
     public String getCode() {
@@ -58,19 +57,12 @@ public class ImportReceipt extends BaseEntity {
         this.note = note;
     }
 
-    public BigDecimal getTotal_amount() {
-        return total_amount;
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
     }
 
-    public void setTotal_amount(BigDecimal total_amount) {
-        this.total_amount = total_amount;
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
     }
 
-    public User getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(User createdBy) {
-        this.createdBy = createdBy;
-    }
 }
