@@ -1,13 +1,9 @@
 package com.src.Entity.Base;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
+import com.src.Entity.User;
 
 @MappedSuperclass
 public abstract class BaseEntity {
@@ -21,6 +17,13 @@ public abstract class BaseEntity {
 
     @Column(name = "updated_at", nullable = false)
     protected LocalDateTime updatedAt;
+
+    //Người tạo bản ghi(người tạo hóa đơn, người điều chỉnh,...)
+    //Cho phép null(vì bảng User kế thừa BaseEntity, lúc đầu bảng User chưa có người tạo
+    //Không cascade(xóa user thì không được xóa những hóa đơn hay giấy tờ mà người này làm
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by")
+    protected User createdBy;
 
     @PrePersist
     protected void onCreate() {
@@ -47,5 +50,13 @@ public abstract class BaseEntity {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public User getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(User createdBy) {
+        this.createdBy = createdBy;
     }
 }

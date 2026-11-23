@@ -30,7 +30,7 @@ public class Product extends BaseEntity {
     // Danh mục chứa mặt hàng (trỏ tới catalog.categories).
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "categoryId", nullable = false)
-    private Categories category;
+    private Category category;
 
     // Đơn giá bán hiện tại (VND)
     @Column(precision = 15, scale = 2, nullable = false)
@@ -64,11 +64,11 @@ public class Product extends BaseEntity {
         this.name = name;
     }
 
-    public Categories getCategory() {
+    public Category getCategory() {
         return category;
     }
 
-    public void setCategory(Categories category) {
+    public void setCategory(Category category) {
         this.category = category;
     }
 
