@@ -99,11 +99,11 @@ public class Payment extends BaseEntity {
         this.amount = amount;
     }
 
-    public long getProviderOrderCode() {
+    public Long getProviderOrderCode() {
         return providerOrderCode;
     }
 
-    public void setProviderOrderCode(long providerOrderCode) {
+    public void setProviderOrderCode(Long providerOrderCode) {
         this.providerOrderCode = providerOrderCode;
     }
 
