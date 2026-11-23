@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 public class Categories extends BaseEntity { //Class này kế thừa BaseEntity
     @Column(nullable = false, unique = true)
     private String name; //tên danh mục hàng
-
+    
     @Column(length = 1000)
     private String description; //mô tả cho danh mục
 
