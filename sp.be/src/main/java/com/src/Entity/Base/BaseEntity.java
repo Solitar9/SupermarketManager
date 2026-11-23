@@ -1,16 +1,10 @@
 package com.src.Entity.Base;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import java.time.LocalDateTime;
+import com.src.Entity.User;
+import jakarta.persistence.*;
 
-// Lớp cha của mọi entity: id tự tăng và thời gian tạo/sửa.
-// @MappedSuperclass: không tạo bảng riêng, các cột này nằm trong bảng của lớp con
+
 @MappedSuperclass
 public abstract class BaseEntity {
 
@@ -18,26 +12,30 @@ public abstract class BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     protected Long id;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false)
     protected LocalDateTime createdAt;
 
-    @Column(name = "updated_at", nullable = false)
+    @Column(nullable = false)
     protected LocalDateTime updatedAt;
 
-    // Hibernate tự gọi trước khi INSERT
+    //Người tạo bản ghi(người tạo hóa đơn, người điều chỉnh,...)
+    //Cho phép null(vì bảng User kế thừa BaseEntity, lúc đầu bảng User chưa có người tạo
+    //Không cascade(xóa user thì không được xóa những hóa đơn hay giấy tờ mà người này làm
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "createdBy")
+    protected User createdBy;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = createdAt;
     }
 
-    // Hibernate tự gọi trước khi UPDATE
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
 
-    // Chưa có id nghĩa là chưa được lưu xuống DB
     public boolean isNew() {
         return id == null;
     }
@@ -52,5 +50,13 @@ public abstract class BaseEntity {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public User getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(User createdBy) {
+        this.createdBy = createdBy;
     }
 }
