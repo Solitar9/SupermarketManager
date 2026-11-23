@@ -1,9 +1,9 @@
 package com.src.Entity.Base;
 
-import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 import com.src.Entity.User;
+import jakarta.persistence.*;
+
 
 @MappedSuperclass
 public abstract class BaseEntity {
@@ -22,7 +22,7 @@ public abstract class BaseEntity {
     //Cho phép null(vì bảng User kế thừa BaseEntity, lúc đầu bảng User chưa có người tạo
     //Không cascade(xóa user thì không được xóa những hóa đơn hay giấy tờ mà người này làm
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "created_by")
+    @JoinColumn(name = "createdBy")
     protected User createdBy;
 
     @PrePersist
