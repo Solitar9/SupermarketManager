@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 // Phiếu nhập kho, lưu ở schema inventory
 @Entity
 @Table(name = "import_receipts", schema = DbSchemas.INVENTORY)
-//Class quản lý hóa đơn nhập hàng
+//Class quản lý phiếu nhập hàng
 public class ImportReceipt extends BaseEntity {
 
     //Mã hóa đơn
@@ -21,15 +21,15 @@ public class ImportReceipt extends BaseEntity {
     private String code;
 
     //Nhà cung cấp
-    @Column(name = "supplier_name", length = 200, nullable = false)
+    @Column(name = "supplierName", length = 200, nullable = false)
     private String supplierName;
 
     //Lưu ý (nếu có)
-    @Column(columnDefinition = "TEXT", length = 500)
+    @Column(length = 500)
     private String note;
 
     //Tổng giá nhập
-    @Column(name = "total_amount", nullable = false, precision = 15, scale = 2)
+    @Column(name = "totalAmount", nullable = false, precision = 15, scale = 2)
     private BigDecimal totalAmount;
 
     // Getters và Setters

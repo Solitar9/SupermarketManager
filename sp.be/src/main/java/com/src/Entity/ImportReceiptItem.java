@@ -22,15 +22,15 @@ public class ImportReceiptItem extends BaseEntity {
 
     //Hóa đơn có sự nhập mặt hàng này(mặt hàng này được nhập thuộc hóa đơn nào)
     //Có cascade(tức nếu xóa hóa đơn thì mặt hàng thuộc lần nhập này không có ý nghĩa
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receiptId")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "receiptId", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private ImportReceipt receipt;
 
 
     // Mặt hàng được nhập
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "productId")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "productId", nullable = false)
     private Product product;
 
     //Số lượng nhập
@@ -40,15 +40,15 @@ public class ImportReceiptItem extends BaseEntity {
 
     //Giá nhập
     @PositiveOrZero
-    @Column(nullable = false, precision = 20, scale = 2)
+    @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal importPrice;
 
     //Getter và setter
-    public ImportReceipt getReceiptId() {
+    public ImportReceipt getReceipt() {
         return receipt;
     }
 
-    public void setReceipt_id(ImportReceipt receipt) {
+    public void setReceipt(ImportReceipt receipt) {
         this.receipt = receipt;
     }
 
@@ -72,7 +72,7 @@ public class ImportReceiptItem extends BaseEntity {
         return importPrice;
     }
 
-    public void setImport_price(BigDecimal importPrice) {
+    public void setImportPrice(BigDecimal importPrice) {
         this.importPrice = importPrice;
     }
 
