@@ -27,7 +27,7 @@ public class Import_receipt_items extends BaseEntity {
     private int quantity;
 
     @PositiveOrZero
-    @Column(nullable = false, precision = 20, scale = 2)
+    @Column(nullable = false, precision = 20)
     private double import_price;
 
     public long getReceipt_id() {
