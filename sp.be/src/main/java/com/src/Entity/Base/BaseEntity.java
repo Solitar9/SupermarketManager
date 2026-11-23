@@ -20,14 +20,6 @@ public abstract class BaseEntity {
     @Column(name = "updated_at", nullable = false)
     protected LocalDateTime updatedAt;
 
-
-    //Người tạo bản ghi(người tạo hóa đơn, người điều chỉnh,...)
-    //Cho phép null(vì bảng User kế thừa BaseEntity, lúc đầu bảng User chưa có người tạo
-    //Không cascade(xóa user thì không được xóa những hóa đơn hay giấy tờ mà người này làm
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "created_by")
-    protected User createdBy;
-
     // Hibernate tự gọi trước khi INSERT
     @PrePersist
     protected void onCreate() {
@@ -40,6 +32,13 @@ public abstract class BaseEntity {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
+
+    //Người tạo bản ghi(người tạo hóa đơn, người điều chỉnh,...)
+    //Cho phép null(vì bảng User kế thừa BaseEntity, lúc đầu bảng User chưa có người tạo
+    //Không cascade(xóa user thì không được xóa những hóa đơn hay giấy tờ mà người này làm
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by")
+    protected User createdBy;
 
     // Chưa có id nghĩa là chưa được lưu xuống DB
     public boolean isNew() {
