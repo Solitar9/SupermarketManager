@@ -15,21 +15,21 @@ import java.time.LocalDateTime;
 import org.hibernate.annotations.Check;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
-import com.src.Entity.OrderEnums.PaymentStatus;
-import com.src.Entity.OrderEnums.PaymentMethod;
+import com.src.Entity.PaymentMethod;
+import com.src.Entity.PaymentStatus;
+
 // Giao dịch thanh toán của đơn bán, lưu ở bảng sales.payments
 @Entity
 @Table(name = "payments", schema = DbSchemas.SALES)
-@Check(constraints = "amount > 0") // Số tiền thanh toán phải dương
+@Check(constraints = "amount > 0") 
 public class Payment extends BaseEntity {
 
-    // Giao dịch thuộc đơn hàng nào; xoá đơn hàng thì xoá luôn giao dịch thanh toán (CASCADE)
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "orderId", nullable = false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
     private Order order;
 
-    // Phương thức thanh toán (dùng chung với OrderEnums.PaymentMethod)
+    // Phương thức thanh toán (dùng chung với OrderEnums.PaymentMethod
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private PaymentMethod method;
@@ -44,11 +44,11 @@ public class Payment extends BaseEntity {
     private BigDecimal amount = BigDecimal.ZERO;
 
     // Mã đơn/giao dịch phía cổng thanh toán trả về (duy nhất)
-    @Column(unique = true, length = 100)
-    private String providerOrderCode;
+    @Column(unique = true, length = 100,nullable = true)
+    private Long providerOrderCode;
 
     // Đường dẫn trang thanh toán của cổng thanh toán
-    @Column(length = 500)
+    @Column(length = 500, columnDefinition = "TEXT")
     private String checkoutUrl;
 
     // Chuỗi hoặc nội dung mã QR thanh toán
@@ -99,11 +99,11 @@ public class Payment extends BaseEntity {
         this.amount = amount;
     }
 
-    public String getProviderOrderCode() {
+    public Long getProviderOrderCode() {
         return providerOrderCode;
     }
 
-    public void setProviderOrderCode(String providerOrderCode) {
+    public void setProviderOrderCode(Long providerOrderCode) {
         this.providerOrderCode = providerOrderCode;
     }
 

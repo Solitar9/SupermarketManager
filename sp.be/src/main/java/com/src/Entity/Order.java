@@ -13,13 +13,13 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import org.hibernate.annotations.Check;
-import com.src.Entity.OrderEnums.OrderStatus;
-import com.src.Entity.OrderEnums.PaymentMethod;
+import com.src.Entity.OrderStatus;
+import com.src.Entity.PaymentMethod;
 
 // Đơn hàng bán ra, lưu ở bảng sales.orders
 @Entity
 @Table(name = "orders", schema = DbSchemas.SALES)
-@Check(constraints = "totalAmount >= 0") // Tổng tiền đơn hàng không âm
+@Check(constraints = "totalAmount >= 0") // Tổng tiền đơn hàng lớn hơn bằng 0
 public class Order extends BaseEntity {
 
     // Mã đơn hàng duy nhất
@@ -87,14 +87,6 @@ public class Order extends BaseEntity {
 
     public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
-    }
-
-    public User getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(User createdBy) {
-        this.createdBy = createdBy;
     }
 
     public LocalDateTime getPaidAt() {
