@@ -1,5 +1,6 @@
 package com.src.Entity;
 
+import com.src.Entity.Base.BaseEntity;
 import com.src.Shared.Constant.DbSchemas;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -13,7 +14,7 @@ import org.hibernate.annotations.Check;
 @Check(constraints = "quantity_after >= 0")
 @Check(constraints = "quantity_before <> quantity_after")
 
-public class Stock_adjustments {
+public class Stock_adjustments extends BaseEntity {
 
     @Column(nullable = false)
     private long product_id;
