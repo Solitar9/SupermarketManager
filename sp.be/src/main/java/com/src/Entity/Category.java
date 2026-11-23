@@ -14,7 +14,7 @@ public class Category extends BaseEntity { //Class này kế thừa BaseEntity
     @Column(nullable = false, unique = true, length = 100)
     private String name; //tên danh mục hàng
 
-    @Column(length = 255)
+    @Column(length = 1000)
     private String description; //mô tả cho danh mục
 
     public String getName(){ //lấy tên danh mục
