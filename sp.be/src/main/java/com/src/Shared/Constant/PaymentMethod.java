@@ -1,4 +1,4 @@
-package com.src.Entity;
+package com.src.Shared.Constant;
 
 // các cách thanh toán
 public enum PaymentMethod {
