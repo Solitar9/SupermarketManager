@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
 import org.hibernate.annotations.Check;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
-import com.src.Entity.PaymentMethod;
-import com.src.Entity.PaymentStatus;
+import com.src.Shared.Constant.PaymentMethod;
+import com.src.Shared.Constant.PaymentStatus;
 
 // Giao dịch thanh toán của đơn bán, lưu ở bảng sales.payments
 @Entity
