@@ -2,6 +2,8 @@ package com.src.Entity;
 
 import com.src.Entity.Base.BaseEntity;
 import com.src.Shared.Constant.DbSchemas;
+import com.src.Shared.Constant.PaymentMethod;
+import com.src.Shared.Constant.OrderStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,8 +15,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import org.hibernate.annotations.Check;
-import com.src.Shared.Constant.OrderStatus;
-import com.src.Shared.Constant.PaymentMethod;
+
 
 // Đơn hàng bán ra, lưu ở bảng sales.orders
 @Entity
