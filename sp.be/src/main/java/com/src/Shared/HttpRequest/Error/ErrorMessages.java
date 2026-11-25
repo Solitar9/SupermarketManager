@@ -11,7 +11,10 @@ public final class ErrorMessages {
             ErrorCodes.UNAUTHORIZED, "Unauthorized",
             ErrorCodes.NOT_FOUND, "Not found",
             ErrorCodes.FOUND, "Found",
-            ErrorCodes.INTERNAL_SERVER_ERROR, "Internal server error");
+            ErrorCodes.INTERNAL_SERVER_ERROR, "Internal server error",
+            ErrorCodes.MAX_DESCRIPTION_LENGTH, "Độ dài của mô tả đang bị quá dài");
+
+
 
     private ErrorMessages() {
     }
