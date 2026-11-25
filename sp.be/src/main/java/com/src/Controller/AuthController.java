@@ -2,9 +2,9 @@ package com.src.Controller;
 
 import com.src.Controller.Base.BaseController;
 import com.src.Controller.Filter.AuthFilter;
-import com.src.Dto.Request.ChangePasswordRequest;
-import com.src.Dto.Request.LoginRequest;
-import com.src.Dto.Request.UpdateProfileRequest;
+import com.src.Dto.Request.Auth.ChangePasswordRequest;
+import com.src.Dto.Request.Auth.LoginRequest;
+import com.src.Dto.Request.Auth.UpdateProfileRequest;
 import com.src.Service.Interface.AuthService;
 
 // Các API đăng nhập và tài khoản cá nhân, đường dẫn gốc /api/auth.
