@@ -2,13 +2,17 @@ package com.src;
 
 import com.src.Controller.AuthController;
 import com.src.Controller.Base.BaseController;
+import com.src.Controller.CategoryController;
 import com.src.Controller.Filter.AuthFilter;
 import com.src.Controller.Filter.CorsFilter;
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Persistence.Seeder.UserSeeder;
+import com.src.DbContext.Repository.Impl.CategoryRepository;
 import com.src.DbContext.Repository.Impl.UserRepository;
 import com.src.Service.Impl.AuthServiceImpl;
+import com.src.Service.Impl.CategoryServiceImpl;
 import com.src.Service.Interface.AuthService;
+import com.src.Service.Interface.CategoryService;
 import com.src.Shared.Config.AppConfig;
 import com.src.Shared.Config.LoggerConfig;
 import com.src.Shared.Constant.AppConstants;
@@ -46,6 +50,7 @@ public class Main {
         //region Repository
         // Truy vấn DB cho từng bảng
         UserRepository userRepository = new UserRepository(db);
+        CategoryRepository categoryRepository = new CategoryRepository((db));
         //endregion
 
         //region Seeder
@@ -64,12 +69,14 @@ public class Main {
         //region Service
         // Xử lý nghiệp vụ
         AuthService authService = new AuthServiceImpl(db, userRepository, jwtProvider);
+        CategoryService categoryService = new CategoryServiceImpl(db,categoryRepository );
         //endregion
 
         //region Controller
         // Khai báo các API, thêm controller mới vào danh sách này
         List<BaseController> controllers = List.of(
-                new AuthController(authService, authFilter));
+                new AuthController(authService, authFilter),
+                new CategoryController(categoryService,authFilter));
         //endregion
 
         //region HTTP server
