@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 @Table(name = "products", schema = DbSchemas.CATALOG)
 @Check(constraints = "price > 0") // đơn giá bán phải dương
 @Check(constraints = "stockQuantity >= 0") // số lượng tồn kho không âm
-@Check(constraints = "sortOrder >= 0") // số lượng nhập vào ko âm
+//@Check(constraints = "sortOrder >= 0") // số lượng nhập vào ko âm
 public class Product extends BaseEntity {
 
     // Mã định danh duy nhất của mặt hàng (ví dụ: SKU hoặc mã vạch nội bộ)
