@@ -1,0 +1,49 @@
+package com.src.Service.Impl;
+
+import com.src.DbContext.Persistence.Db.SpDbContext;
+import com.src.DbContext.Repository.Impl.CategoryRepository;
+import com.src.DbContext.Repository.Impl.UserRepository;
+import com.src.Dto.Request.Category.CreateCategoryRequestDto;
+import com.src.Dto.Response.Category.GetCategoryResponseDto;
+import com.src.Entity.Category;
+import com.src.Exception.UserFriendlyException;
+import com.src.Service.Base.BaseService;
+import com.src.Service.Interface.CategoryService;
+import com.src.Shared.HttpRequest.Error.ErrorCodes;
+
+public class CategoryServiceImpl extends BaseService implements CategoryService {
+
+    private final CategoryRepository categoryRepository;
+
+    public CategoryServiceImpl(SpDbContext db, CategoryRepository categoryRepository) {
+        super(db);
+        this.categoryRepository = categoryRepository;
+    }
+
+
+    @Override
+    public GetCategoryResponseDto create(CreateCategoryRequestDto dto) {
+        logger.info("create, name = " + (dto == null ? null : dto.getName()));
+
+        dto.setName(dto.getName().trim());
+        dto.setDescription(isBlank(dto.getDescription()) ?  null : dto.getDescription().trim());
+
+        if(dto.getName().length() > 100){
+            throw new UserFriendlyException(ErrorCodes.MAX_DESCRIPTION_LENGTH);
+        }
+
+        Category saved = db.inTransaction(() -> {
+           if (categoryRepository.existsByName(dto.getName(),null)){
+               throw new UserFriendlyException(ErrorCodes.FOUND,"Tên danh mục đã tồn tại");
+           }
+
+           //Tạo 1 object mới vào entity từ request
+            Category category = mapper.map(dto,Category.class);
+            return  categoryRepository.save(category);
+        });
+        return mapper.map(saved,GetCategoryResponseDto.class);
+
+
+    }
+}
+

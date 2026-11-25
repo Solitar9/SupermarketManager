@@ -1,8 +1,8 @@
 package com.src.Service.Interface;
 
-import com.src.Dto.Request.ChangePasswordRequest;
-import com.src.Dto.Request.LoginRequest;
-import com.src.Dto.Request.UpdateProfileRequest;
+import com.src.Dto.Request.Auth.ChangePasswordRequest;
+import com.src.Dto.Request.Auth.LoginRequest;
+import com.src.Dto.Request.Auth.UpdateProfileRequest;
 import com.src.Dto.Response.LoginResponse;
 import com.src.Dto.Response.UserResponse;
 
