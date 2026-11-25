@@ -1,4 +1,4 @@
-package com.src.Dto.Request;
+package com.src.Dto.Request.Auth;
 
 public class UpdateProfileRequest {
 
