@@ -2,8 +2,12 @@ package com.src.DbContext.Repository.Impl;
 
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Repository.Base.BaseRepository;
+import com.src.Dto.Request.Category.GetPagingCategoryRequestDto;
 import com.src.Entity.Category;
+import com.src.Shared.HttpRequest.BaseRequest.PagingExtension;
+import jakarta.persistence.TypedQuery;
 
+import java.util.List;
 import java.util.Optional;
 
 public class CategoryRepository extends BaseRepository<Category> {
@@ -19,5 +23,24 @@ public class CategoryRepository extends BaseRepository<Category> {
 
 
 
+    }
+    public List<Category> findPaging(GetPagingCategoryRequestDto dto) {
+        boolean hasKeyword = dto.getKeyword() != null && !dto.getKeyword().isEmpty();
+        String paging = "SELECT c FROM Category c" + (hasKeyword ? "WHERE LOWER(c.name) LIKE :keyword" : "") + " ORDER BY c.id ASC";
+        TypedQuery<Category> query = db.entityManager().createQuery(paging, Category.class);
+        if(hasKeyword) {
+            query.setParameter("keyword" , "%" + dto.getKeyword().toLowerCase() + "%");
+        }
+        return PagingExtension.paging(query, dto).getResultList();
+    }
+
+    public long countPaging(GetPagingCategoryRequestDto dto) {
+        boolean hasKeyword = dto.getKeyword() != null && !dto.getKeyword().isEmpty();
+        String paging = "SELECT COUNT(c) FROM Category c" + (hasKeyword ? "WHERE LOWER(c.name) LIKE :keyword" : "");
+        TypedQuery<Long> query = db.entityManager().createQuery(paging, Long.class);
+        if(hasKeyword) {
+            query.setParameter("keyword" , "%" + dto.getKeyword().toLowerCase() + "%");
+        }
+        return query.getSingleResult();
     }
 }
