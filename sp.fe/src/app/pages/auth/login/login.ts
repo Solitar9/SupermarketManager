@@ -61,7 +61,7 @@ export class Login extends BaseComponent {
                     this.isResponseSucceed(res, true, 'Đăng nhập thành công');
                 },
                 error: (resErr) => {
-                    this.messageError(resErr?.error?.message);
+                    this.messageHttpError(resErr);
                 }
             })
             .add(() => {
