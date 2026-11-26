@@ -1,3 +1,5 @@
+import { IBaseRequestPaging } from "@/shared/models/request-paging.base.models";
+
 export interface ICreateCategory {
     name: string;
     description: string;
@@ -8,3 +10,5 @@ export interface IGetCategory {
     name: string;
     description: string;
 }
+
+export interface IGetPagingCategory  extends IBaseRequestPaging{}
