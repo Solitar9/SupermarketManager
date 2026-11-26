@@ -1,6 +1,5 @@
-import { Routes } from "@angular/router";
-import { Category } from "./category";
+import { Routes } from '@angular/router';
+import { Category } from './category';
 
-export default [
-    {path: 'category', data: {breadcrumb: 'Category'},component: Category }
-] as Routes
+// Route cha trong app.routes đã là 'category' nên path con để trống -> URL /category
+export default [{ path: '', data: { breadcrumb: 'Category' }, component: Category }] as Routes;
