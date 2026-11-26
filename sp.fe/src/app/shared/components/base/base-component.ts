@@ -1,5 +1,6 @@
 import { ApiStatuses } from '@/shared/constants/api.constants';
 import { IBaseResponse } from '@/shared/models/request-paging.base.models';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Directive, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormGroup } from '@angular/forms';
@@ -115,6 +116,12 @@ export abstract class BaseComponent implements OnInit {
             detail: msg || 'Có sự cố xảy ra. Vui lòng thử lại sau.',
             life: 4000
         });
+    }
+
+    // BE báo lỗi bằng mã HTTP (400, 401, 409, 500...) nên lỗi rơi vào nhánh error của subscribe,
+    // câu thông báo của BE nằm ở err.error.message (err.message chỉ là câu mặc định của Angular)
+    messageHttpError(err: HttpErrorResponse) {
+        this.messageError(err?.error?.message);
     }
 
     confirmDelete(opt: { header: string; message: string }, acceptCallback = () => {}) {
