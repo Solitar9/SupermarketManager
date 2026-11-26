@@ -1,1 +1,23 @@
-<p>category works!</p>
+<div class="card">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+            <p-iconfield>
+                <p-inputicon class="pi pi-search" />
+                <input pInputText type="text" placeholder="Tìm theo tên danh mục" [(ngModel)]="keyword" (keyup.enter)="onSearch()" />
+            </p-iconfield>
+            <p-button label="Tìm kiếm" icon="pi pi-search" (onClick)="onSearch()" />
+        </div>
+        <p-button label="Thêm mới" icon="pi pi-plus" (onClick)="onAdd()" />
+    </div>
+
+    <app-data-table
+        [columns]="columns"
+        [data]="categories"
+        [pageSize]="MAX_PAGE_SIZE"
+        [pageNumber]="pageNumber"
+        [total]="totalRecords"
+        [loading]="loading"
+        (onPageChanged)="onPageChanged($event)"
+        (onCustomComp)="onCustomComp($event)"
+    />
+</div>
