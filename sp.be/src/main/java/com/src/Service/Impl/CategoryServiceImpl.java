@@ -4,12 +4,16 @@ import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Repository.Impl.CategoryRepository;
 import com.src.DbContext.Repository.Impl.UserRepository;
 import com.src.Dto.Request.Category.CreateCategoryRequestDto;
+import com.src.Dto.Request.Category.GetPagingCategoryRequestDto;
 import com.src.Dto.Response.Category.GetCategoryResponseDto;
 import com.src.Entity.Category;
 import com.src.Exception.UserFriendlyException;
 import com.src.Service.Base.BaseService;
 import com.src.Service.Interface.CategoryService;
+import com.src.Shared.HttpRequest.BaseRequest.BaseResponsePagingDto;
 import com.src.Shared.HttpRequest.Error.ErrorCodes;
+
+import java.util.List;
 
 public class CategoryServiceImpl extends BaseService implements CategoryService {
 
@@ -44,6 +48,19 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
         return mapper.map(saved,GetCategoryResponseDto.class);
 
 
+    }
+
+    @Override
+    public BaseResponsePagingDto<GetCategoryResponseDto> findPaging(GetPagingCategoryRequestDto dto) {
+        logger.info("findPaging, pageSize =" + dto.getPageSize() + "pageNumber" + dto.getPageNumber() + "keyWord" + dto.getKeyword() );
+
+        return db.inTransaction(() -> {
+            List<Category> categories = categoryRepository.findPaging(dto);
+            BaseResponsePagingDto<GetCategoryResponseDto> result = new BaseResponsePagingDto<>();
+            result.setItems(categories.stream().map(category -> mapper.map(category, GetCategoryResponseDto.class)).toList());
+            result.setTotalItems((int) categoryRepository.countPaging(dto));
+            return result;
+        });
     }
 }
 
