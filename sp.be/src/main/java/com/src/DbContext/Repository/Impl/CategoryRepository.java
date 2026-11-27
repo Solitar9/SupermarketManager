@@ -8,7 +8,6 @@ import com.src.Shared.HttpRequest.BaseRequest.PagingExtension;
 import jakarta.persistence.TypedQuery;
 
 import java.util.List;
-import java.util.Optional;
 
 public class CategoryRepository extends BaseRepository<Category> {
     public CategoryRepository(SpDbContext db){
@@ -43,4 +42,22 @@ public class CategoryRepository extends BaseRepository<Category> {
         }
         return query.getSingleResult();
     }
+    //Kiểm tra xem danh mục có còn sản phẩm hay không
+    public boolean isCategoryUnempty(long id) {
+        long count = db.entityManager()
+                .createQuery("SELECT COUNT(p) FROM Product p WHERE p.category.id = :categoryId",
+                        long.class)
+                .setParameter("categoryId", id)
+                .getSingleResult();
+        return count > 0;
+    }
+
+    //Xóa danh mục
+    public void deleteCategoryById(long id) {
+        db.entityManager().createQuery("DELETE FROM Category c WHERE c.id = :id")
+                .setParameter("id", id)
+                .executeUpdate();
+    }
+
+
 }
