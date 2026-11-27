@@ -20,10 +20,13 @@ export type IColumn = {
     /**
      * KẾT HỢP VỚI cellViewType = 'STATUS'
      * @param rowData
-     * @returns
+     * @returns màu của p-tag, chỉ nhận các giá trị PrimeNG hỗ trợ
      */
-    statusSeverityFunction?: (rowData: any) => string;
+    statusSeverityFunction?: (rowData: any) => TagSeverity;
 };
+
+// Các màu p-tag của PrimeNG (dùng cho cột STATUS)
+export type TagSeverity = 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast';
 
 export type ICustomEmit<T> = {
     type: string;
