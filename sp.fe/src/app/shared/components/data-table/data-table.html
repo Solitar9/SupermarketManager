@@ -5,15 +5,13 @@
     <ng-template #header>
         <tr>
             @for (col of (columns()); track $index) {
-            <th [style]="col.headerContainerStyle" [pSortableColumn]="col.cellViewType === cellViewTypes.CHECKBOX ? undefined : col.field" pResizableColumn>
+            <!-- Không sắp xếp phía client: dữ liệu phân trang từ server, sắp xếp sẽ gửi lên BE qua sort[] -->
+            <th [style]="col.headerContainerStyle" pResizableColumn>
                 <div class="flex justify-center cols-center">
                     @if (col.cellViewType === cellViewTypes.CHECKBOX) {
                     <input type="checkbox" [checked]="isAllChecked(col.field || '')" (click)="$event.stopPropagation()" (change)="onHeaderCheckboxClick(col)" />
                     } @else {
                     {{ col.header }}
-                    @if (col.field) {
-                    <p-sortIcon [field]="col.field"></p-sortIcon>
-                    }
                     }
                 </div>
             </th>

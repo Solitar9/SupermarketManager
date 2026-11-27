@@ -31,20 +31,23 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
     public GetCategoryResponseDto create(CreateCategoryRequestDto dto) {
         logger.info("create, name = " + (dto == null ? null : dto.getName()));
 
-        dto.setName(dto.getName().trim());
-        dto.setDescription(isBlank(dto.getDescription()) ? null : dto.getDescription().trim());
+        // Dữ liệu đã chuẩn hoá để riêng ra biến, không sửa lại dto đầu vào
+        String name = dto.getName().trim();
+        String description = isBlank(dto.getDescription()) ? null : dto.getDescription().trim();
 
-        if (dto.getName().length() > 100) {
-            throw new UserFriendlyException(ErrorCodes.MAX_DESCRIPTION_LENGTH);
+        if (name.length() > 100) {
+            throw new UserFriendlyException(ErrorCodes.MAX_NAME_LENGTH);
         }
 
         Category saved = db.inTransaction(() -> {
-            if (categoryRepository.existsByName(dto.getName(), null)) {
+            // Thêm mới nên chưa có id, truyền null để kiểm tra trùng với mọi danh mục
+            if (categoryRepository.existsByName(name, null)) {
                 throw new UserFriendlyException(ErrorCodes.FOUND, "Tên danh mục đã tồn tại");
             }
 
-            //Tạo 1 object mới vào entity từ request
-            Category category = mapper.map(dto, Category.class);
+            Category category = new Category();
+            category.setName(name);
+            category.setDescription(description);
             return categoryRepository.save(category);
         });
         return mapper.map(saved, GetCategoryResponseDto.class);
@@ -52,9 +55,10 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
 
     }
 
+    //Lấy danh sách danh mục và phân trang
     @Override
     public BaseResponsePagingDto<GetCategoryResponseDto> findPaging(GetPagingCategoryRequestDto dto) {
-        logger.info("findPaging, pageSize =" + dto.getPageSize() + "pageNumber" + dto.getPageNumber() + "keyWord" + dto.getKeyword());
+        logger.info("findPaging, pageSize =" + dto.getPageSize() + ", pageNumber=" + dto.getPageNumber() + ", keyWord=" + dto.getKeyword());
 
         return db.inTransaction(() -> {
             List<Category> categories = categoryRepository.findPaging(dto);
@@ -77,15 +81,16 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
         return mapper.map(saved, GetCategoryResponseDto.class);
     }
 
+    //Xóa danh mục
     @Override
-    public void deleteCategory(long id) {
+    public void deleteCategory(Long id) {
         logger.info("deleteCategory, id =" + id);
         db.runInTransaction(() -> {
             if (categoryRepository.findById(id).isEmpty()) {
                 throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
             } else {
                 if (categoryRepository.isCategoryUnempty(id)) {
-                    throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Danh mục này còn sản phẩm");
+                    throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Không thể xóa danh mục có mặt hàng");
                 } else {
                     categoryRepository.deleteCategoryById(id);
                 }

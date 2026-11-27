@@ -12,7 +12,7 @@ public final class ErrorMessages {
             ErrorCodes.NOT_FOUND, "Not found",
             ErrorCodes.FOUND, "Found",
             ErrorCodes.INTERNAL_SERVER_ERROR, "Internal server error",
-            ErrorCodes.MAX_DESCRIPTION_LENGTH, "Độ dài của mô tả đang bị quá dài");
+            ErrorCodes.MAX_NAME_LENGTH, "Độ dài của tên danh mục đang bị quá dài");
 
 
 
