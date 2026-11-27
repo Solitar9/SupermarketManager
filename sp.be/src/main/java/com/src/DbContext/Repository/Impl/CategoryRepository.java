@@ -23,9 +23,10 @@ public class CategoryRepository extends BaseRepository<Category> {
 
 
     }
+    //Lấy danh sách danh mục
     public List<Category> findPaging(GetPagingCategoryRequestDto dto) {
         boolean hasKeyword = dto.getKeyword() != null && !dto.getKeyword().isEmpty();
-        String paging = "SELECT c FROM Category c" + (hasKeyword ? "WHERE LOWER(c.name) LIKE :keyword" : "") + " ORDER BY c.id ASC";
+        String paging = "SELECT c FROM Category c" + (hasKeyword ? " WHERE LOWER(c.name) LIKE :keyword" : "") + " ORDER BY c.id ASC";
         TypedQuery<Category> query = db.entityManager().createQuery(paging, Category.class);
         if(hasKeyword) {
             query.setParameter("keyword" , "%" + dto.getKeyword().toLowerCase() + "%");
@@ -33,6 +34,7 @@ public class CategoryRepository extends BaseRepository<Category> {
         return PagingExtension.paging(query, dto).getResultList();
     }
 
+    //Tìm các danh mục có cùng tên với Keyword
     public long countPaging(GetPagingCategoryRequestDto dto) {
         boolean hasKeyword = dto.getKeyword() != null && !dto.getKeyword().isEmpty();
         String paging = "SELECT COUNT(c) FROM Category c" + (hasKeyword ? "WHERE LOWER(c.name) LIKE :keyword" : "");
@@ -46,7 +48,7 @@ public class CategoryRepository extends BaseRepository<Category> {
     public boolean isCategoryUnempty(long id) {
         long count = db.entityManager()
                 .createQuery("SELECT COUNT(p) FROM Product p WHERE p.category.id = :categoryId",
-                        long.class)
+                        Long.class)
                 .setParameter("categoryId", id)
                 .getSingleResult();
         return count > 0;

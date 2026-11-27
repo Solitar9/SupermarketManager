@@ -22,7 +22,7 @@ public class CategoryController extends BaseController {
         get("/{id}", true, exchange -> categoryService.findById(pathParamLong(exchange, "id")));
 
         //Delete, xóa danh mục theo id
-        delete("{id}", true, exchange -> {
+        delete("/{id}", true, exchange -> {
             categoryService.deleteCategory(
                     pathParamLong(exchange, "id")
             );
