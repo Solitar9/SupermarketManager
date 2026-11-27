@@ -32,29 +32,29 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
         logger.info("create, name = " + (dto == null ? null : dto.getName()));
 
         dto.setName(dto.getName().trim());
-        dto.setDescription(isBlank(dto.getDescription()) ?  null : dto.getDescription().trim());
+        dto.setDescription(isBlank(dto.getDescription()) ? null : dto.getDescription().trim());
 
-        if(dto.getName().length() > 100){
+        if (dto.getName().length() > 100) {
             throw new UserFriendlyException(ErrorCodes.MAX_DESCRIPTION_LENGTH);
         }
 
         Category saved = db.inTransaction(() -> {
-           if (categoryRepository.existsByName(dto.getName(),null)){
-               throw new UserFriendlyException(ErrorCodes.FOUND,"Tên danh mục đã tồn tại");
-           }
+            if (categoryRepository.existsByName(dto.getName(), null)) {
+                throw new UserFriendlyException(ErrorCodes.FOUND, "Tên danh mục đã tồn tại");
+            }
 
-           //Tạo 1 object mới vào entity từ request
-            Category category = mapper.map(dto,Category.class);
-            return  categoryRepository.save(category);
+            //Tạo 1 object mới vào entity từ request
+            Category category = mapper.map(dto, Category.class);
+            return categoryRepository.save(category);
         });
-        return mapper.map(saved,GetCategoryResponseDto.class);
+        return mapper.map(saved, GetCategoryResponseDto.class);
 
 
     }
 
     @Override
     public BaseResponsePagingDto<GetCategoryResponseDto> findPaging(GetPagingCategoryRequestDto dto) {
-        logger.info("findPaging, pageSize =" + dto.getPageSize() + "pageNumber" + dto.getPageNumber() + "keyWord" + dto.getKeyword() );
+        logger.info("findPaging, pageSize =" + dto.getPageSize() + "pageNumber" + dto.getPageNumber() + "keyWord" + dto.getKeyword());
 
         return db.inTransaction(() -> {
             List<Category> categories = categoryRepository.findPaging(dto);
@@ -64,33 +64,35 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
             return result;
         });
     }
+
     @Override
-        public GetCategoryResponseDto findById(Long id) {
-            Category saved = db.inTransaction(() -> {
-                if(id == null || id<= 0)
-                {
-                    throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
-                }
+    public GetCategoryResponseDto findById(Long id) {
+        Category saved = db.inTransaction(() -> {
+            if (id == null || id <= 0) {
+                throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
+            }
             return categoryRepository.findById(id).orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục"));
 
-    });
-    return mapper.map(saved, GetCategoryResponseDto.class);
-}
+        });
+        return mapper.map(saved, GetCategoryResponseDto.class);
+    }
 
     @Override
     public void deleteCategory(long id) {
         logger.info("deleteCategory, id =" + id);
         db.runInTransaction(() -> {
-            if(categoryRepository.findById(id).isEmpty()) {
+            if (categoryRepository.findById(id).isEmpty()) {
                 throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
             } else {
-                if(categoryRepository.isCategoryUnempty(id)) {
+                if (categoryRepository.isCategoryUnempty(id)) {
                     throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Danh mục này còn sản phẩm");
                 } else {
                     categoryRepository.deleteCategoryById(id);
                 }
             }
         });
+    }
+    @Override
     public GetCategoryResponseDto update(Long id, UpdateCategoryRequestDto dto) {
         logger.info("update category, id = " + id + ", name = " + (dto == null ? null : dto.getName()));
 
