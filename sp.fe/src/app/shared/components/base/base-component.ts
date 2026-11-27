@@ -22,7 +22,7 @@ export abstract class BaseComponent implements OnInit {
     START_PAGE_NUMBER = 1;
     form!: FormGroup;
     loading: boolean = false;
-    totalRecords: number = 100;
+    totalRecords: number = 0; // tổng số bản ghi, gán lại từ totalItems của API
 
     constructor() {
         this.router.events
