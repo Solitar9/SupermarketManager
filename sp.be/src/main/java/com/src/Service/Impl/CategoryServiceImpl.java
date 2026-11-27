@@ -64,6 +64,18 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
             return result;
         });
     }
+    @Override
+        public GetCategoryResponseDto findById(Long id) {
+            Category saved = db.inTransaction(() -> {
+                if(id == null || id<= 0)
+                {
+                    throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
+                }
+            return categoryRepository.findById(id).orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục"));
+
+    });
+    return mapper.map(saved, GetCategoryResponseDto.class);
+}
 
     @Override
     public void deleteCategory(long id) {
