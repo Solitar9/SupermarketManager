@@ -2,8 +2,8 @@ package com.src.Service.Impl;
 
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Repository.Impl.CategoryRepository;
-import com.src.DbContext.Repository.Impl.UserRepository;
 import com.src.Dto.Request.Category.CreateCategoryRequestDto;
+import com.src.Dto.Request.Category.UpdateCategoryRequestDto;
 import com.src.Dto.Request.Category.GetPagingCategoryRequestDto;
 import com.src.Dto.Response.Category.GetCategoryResponseDto;
 import com.src.Entity.Category;
@@ -13,7 +13,9 @@ import com.src.Service.Interface.CategoryService;
 import com.src.Shared.HttpRequest.BaseRequest.BaseResponsePagingDto;
 import com.src.Shared.HttpRequest.Error.ErrorCodes;
 
+
 import java.util.List;
+import java.util.Optional;
 
 public class CategoryServiceImpl extends BaseService implements CategoryService {
 
@@ -30,29 +32,29 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
         logger.info("create, name = " + (dto == null ? null : dto.getName()));
 
         dto.setName(dto.getName().trim());
-        dto.setDescription(isBlank(dto.getDescription()) ?  null : dto.getDescription().trim());
+        dto.setDescription(isBlank(dto.getDescription()) ? null : dto.getDescription().trim());
 
-        if(dto.getName().length() > 100){
+        if (dto.getName().length() > 100) {
             throw new UserFriendlyException(ErrorCodes.MAX_DESCRIPTION_LENGTH);
         }
 
         Category saved = db.inTransaction(() -> {
-           if (categoryRepository.existsByName(dto.getName(),null)){
-               throw new UserFriendlyException(ErrorCodes.FOUND,"Tên danh mục đã tồn tại");
-           }
+            if (categoryRepository.existsByName(dto.getName(), null)) {
+                throw new UserFriendlyException(ErrorCodes.FOUND, "Tên danh mục đã tồn tại");
+            }
 
-           //Tạo 1 object mới vào entity từ request
-            Category category = mapper.map(dto,Category.class);
-            return  categoryRepository.save(category);
+            //Tạo 1 object mới vào entity từ request
+            Category category = mapper.map(dto, Category.class);
+            return categoryRepository.save(category);
         });
-        return mapper.map(saved,GetCategoryResponseDto.class);
+        return mapper.map(saved, GetCategoryResponseDto.class);
 
 
     }
 
     @Override
     public BaseResponsePagingDto<GetCategoryResponseDto> findPaging(GetPagingCategoryRequestDto dto) {
-        logger.info("findPaging, pageSize =" + dto.getPageSize() + "pageNumber" + dto.getPageNumber() + "keyWord" + dto.getKeyword() );
+        logger.info("findPaging, pageSize =" + dto.getPageSize() + "pageNumber" + dto.getPageNumber() + "keyWord" + dto.getKeyword());
 
         return db.inTransaction(() -> {
             List<Category> categories = categoryRepository.findPaging(dto);
@@ -61,6 +63,67 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
             result.setTotalItems((int) categoryRepository.countPaging(dto));
             return result;
         });
+    }
+
+    @Override
+    public GetCategoryResponseDto findById(Long id) {
+        Category saved = db.inTransaction(() -> {
+            if (id == null || id <= 0) {
+                throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
+            }
+            return categoryRepository.findById(id).orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục"));
+
+        });
+        return mapper.map(saved, GetCategoryResponseDto.class);
+    }
+
+    @Override
+    public void deleteCategory(long id) {
+        logger.info("deleteCategory, id =" + id);
+        db.runInTransaction(() -> {
+            if (categoryRepository.findById(id).isEmpty()) {
+                throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
+            } else {
+                if (categoryRepository.isCategoryUnempty(id)) {
+                    throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Danh mục này còn sản phẩm");
+                } else {
+                    categoryRepository.deleteCategoryById(id);
+                }
+            }
+        });
+    }
+    @Override
+    public GetCategoryResponseDto update(Long id, UpdateCategoryRequestDto dto) {
+        logger.info("update category, id = " + id + ", name = " + (dto == null ? null : dto.getName()));
+
+        if (dto == null || isBlank(dto.getName())) {
+            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Tên danh mục không được để trống");
+        }
+
+        String name = dto.getName().trim();
+        String description = isBlank(dto.getDescription()) ? null : dto.getDescription().trim();
+
+        if (name.length() > 100) {
+            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Tên danh mục tối đa 100 ký tự");
+        }
+        if (description != null && description.length() > 1000) {
+            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mô tả danh mục tối đa 1000 ký tự");
+        }
+
+        Category updated = db.inTransaction(() -> {
+            Category category = categoryRepository.findById(id)
+                    .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục"));
+
+            if (categoryRepository.existsByName(name, id)) {
+                throw new UserFriendlyException(ErrorCodes.FOUND, "Tên danh mục đã tồn tại");
+            }
+
+            category.setName(name);
+            category.setDescription(description);
+            return categoryRepository.save(category);
+        });
+
+        return mapper.map(updated, GetCategoryResponseDto.class);
     }
 }
 
