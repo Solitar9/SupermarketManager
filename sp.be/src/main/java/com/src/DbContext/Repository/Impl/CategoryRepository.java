@@ -2,6 +2,7 @@ package com.src.DbContext.Repository.Impl;
 
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Repository.Base.BaseRepository;
+import com.src.Dto.Request.Category.DeleteCategoryRequestDto;
 import com.src.Dto.Request.Category.GetPagingCategoryRequestDto;
 import com.src.Entity.Category;
 import com.src.Shared.HttpRequest.BaseRequest.PagingExtension;
@@ -42,5 +43,10 @@ public class CategoryRepository extends BaseRepository<Category> {
             query.setParameter("keyword" , "%" + dto.getKeyword().toLowerCase() + "%");
         }
         return query.getSingleResult();
+    }
+
+    //Kiểm tra xem danh mục có còn sản phẩm hay không
+    public Category deletedCategory(DeleteCategoryRequestDto dto) {
+
     }
 }
