@@ -2,7 +2,6 @@ package com.src.Service.Impl;
 
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Repository.Impl.CategoryRepository;
-import com.src.DbContext.Repository.Impl.UserRepository;
 import com.src.Dto.Request.Category.CreateCategoryRequestDto;
 import com.src.Dto.Request.Category.GetPagingCategoryRequestDto;
 import com.src.Dto.Response.Category.GetCategoryResponseDto;
@@ -13,7 +12,9 @@ import com.src.Service.Interface.CategoryService;
 import com.src.Shared.HttpRequest.BaseRequest.BaseResponsePagingDto;
 import com.src.Shared.HttpRequest.Error.ErrorCodes;
 
+
 import java.util.List;
+import java.util.Optional;
 
 public class CategoryServiceImpl extends BaseService implements CategoryService {
 
@@ -60,6 +61,22 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
             result.setItems(categories.stream().map(category -> mapper.map(category, GetCategoryResponseDto.class)).toList());
             result.setTotalItems((int) categoryRepository.countPaging(dto));
             return result;
+        });
+    }
+
+    @Override
+    public void deleteCategory(long id) {
+        logger.info("deleteCategory, id =" + id);
+        db.runInTransaction(() -> {
+            if(categoryRepository.findById(id).isEmpty()) {
+                throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
+            } else {
+                if(categoryRepository.isCategoryUnempty(id)) {
+                    throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Danh mục này còn sản phẩm");
+                } else {
+                    categoryRepository.deleteCategoryById(id);
+                }
+            }
         });
     }
 }
