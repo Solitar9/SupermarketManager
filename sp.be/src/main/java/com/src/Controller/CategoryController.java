@@ -15,6 +15,7 @@ public class CategoryController extends BaseController {
         post("",true, CreateCategoryRequestDto.class,
                 exchange -> categoryService.create(readBody(exchange, CreateCategoryRequestDto.class)));
 
+        //Lấy thông tin danh sách danh mục
         get("", true, GetPagingCategoryRequestDto.class,
                 exchange -> categoryService.findPaging(readQuery(exchange, GetPagingCategoryRequestDto.class)));
 
