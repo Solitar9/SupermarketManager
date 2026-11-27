@@ -11,6 +11,7 @@ public interface CategoryService {
 
     public BaseResponsePagingDto<GetCategoryResponseDto> findPaging(GetPagingCategoryRequestDto dto);
 
+    public GetCategoryResponseDto findById(Long id);
     public void deleteCategory (long id);
     public GetCategoryResponseDto update(Long id, UpdateCategoryRequestDto dto);
 }

@@ -19,6 +19,7 @@ public class CategoryController extends BaseController {
         //Lấy thông tin danh sách danh mục
         get("", true, GetPagingCategoryRequestDto.class,
                 exchange -> categoryService.findPaging(readQuery(exchange, GetPagingCategoryRequestDto.class)));
+        get("/{id}", true, exchange -> categoryService.findById(pathParamLong(exchange, "id")));
 
         //Delete, xóa danh mục theo id
         delete("{id}", true, exchange -> {
