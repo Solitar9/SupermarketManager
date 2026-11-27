@@ -10,4 +10,6 @@ public interface CategoryService {
     public GetCategoryResponseDto create(CreateCategoryRequestDto dto);
 
     public BaseResponsePagingDto<GetCategoryResponseDto> findPaging(GetPagingCategoryRequestDto dto);
+
+    public GetCategoryResponseDto findById(Long id);
 }

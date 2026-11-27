@@ -17,6 +17,6 @@ public class CategoryController extends BaseController {
 
         get("", true, GetPagingCategoryRequestDto.class,
                 exchange -> categoryService.findPaging(readQuery(exchange, GetPagingCategoryRequestDto.class)));
-
+        get("/{id}", true, exchange -> categoryService.findById(pathParamLong(exchange, "id")));
     }
 }
