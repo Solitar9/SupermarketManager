@@ -31,20 +31,23 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
     public GetCategoryResponseDto create(CreateCategoryRequestDto dto) {
         logger.info("create, name = " + (dto == null ? null : dto.getName()));
 
-        dto.setName(dto.getName().trim());
-        dto.setDescription(isBlank(dto.getDescription()) ? null : dto.getDescription().trim());
+        // Dữ liệu đã chuẩn hoá để riêng ra biến, không sửa lại dto đầu vào
+        String name = dto.getName().trim();
+        String description = isBlank(dto.getDescription()) ? null : dto.getDescription().trim();
 
-        if (dto.getName().length() > 100) {
-            throw new UserFriendlyException(ErrorCodes.MAX_DESCRIPTION_LENGTH);
+        if (name.length() > 100) {
+            throw new UserFriendlyException(ErrorCodes.MAX_NAME_LENGTH);
         }
 
         Category saved = db.inTransaction(() -> {
-            if (categoryRepository.existsByName(dto.getName(), null)) {
+            // Thêm mới nên chưa có id, truyền null để kiểm tra trùng với mọi danh mục
+            if (categoryRepository.existsByName(name, null)) {
                 throw new UserFriendlyException(ErrorCodes.FOUND, "Tên danh mục đã tồn tại");
             }
 
-            //Tạo 1 object mới vào entity từ request
-            Category category = mapper.map(dto, Category.class);
+            Category category = new Category();
+            category.setName(name);
+            category.setDescription(description);
             return categoryRepository.save(category);
         });
         return mapper.map(saved, GetCategoryResponseDto.class);

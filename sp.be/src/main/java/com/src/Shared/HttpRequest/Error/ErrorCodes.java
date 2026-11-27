@@ -10,7 +10,7 @@ public final class ErrorCodes {
     public static final int FOUND = 409;
     public static final int INTERNAL_SERVER_ERROR = 500;
 
-    public static final int MAX_DESCRIPTION_LENGTH = 601;
+    public static final int MAX_NAME_LENGTH = 601;
 
     private ErrorCodes() {
     }
