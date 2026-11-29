@@ -12,9 +12,9 @@ export const appRoutes: Routes = [
         component: AppLayout,
         canActivate: [authGuard],
         children: [
-            { path: '', component: Dashboard },
+             { path: '', data: { title: 'Dashboard' }, component: Dashboard },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
-            { path: 'documentation', component: Documentation },
+           { path: 'documentation', data: { breadcrumb: 'Documentation' }, component: Documentation },
             { path: 'category', loadChildren: () => import('./app/pages/category/category.route') }
         ]
     },
