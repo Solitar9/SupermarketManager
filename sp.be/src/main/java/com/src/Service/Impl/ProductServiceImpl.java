@@ -9,18 +9,21 @@ import com.src.Service.Base.BaseService;
 import com.src.Service.Interface.ProductService;
 import com.src.Shared.HttpRequest.BaseRequest.BaseResponsePagingDto;
 import com.src.Shared.HttpRequest.BaseRequest.PagingExtension;
+
 import java.util.List;
 import java.util.Map;
 
-public class ProductServiceImpl extends BaseService implements ProductService{
+public class ProductServiceImpl extends BaseService implements ProductService {
 
     private static final int DEFAULT_PAGE_NUMBER = 1;
     private static final int DEFAULT_PAGE_SIZE = 10;
     private final ProductRepository productRepository;
+
     public ProductServiceImpl(SpDbContext db, ProductRepository productRepository) {
         super(db);
         this.productRepository = productRepository;
     }
+
     // Lấy danh sách mặt hàng: chuẩn hóa tham số phân trang -> truy vấn danh sách + tổng số -> gắn ảnh đại diện
     @Override
     public BaseResponsePagingDto<GetProductResponseDto> findPaging(GetPagingProductRequestDto request) {
@@ -42,6 +45,7 @@ public class ProductServiceImpl extends BaseService implements ProductService{
             return result;
         });
     }
+
     private GetPagingProductRequestDto normalizePaging(GetPagingProductRequestDto request) {
         GetPagingProductRequestDto dto = request != null ? request : new GetPagingProductRequestDto();
         if (dto.getPageNumber() < DEFAULT_PAGE_NUMBER) {
@@ -52,6 +56,7 @@ public class ProductServiceImpl extends BaseService implements ProductService{
         }
         return dto;
     }
+
     private GetProductResponseDto toResponse(Product product, String thumbnailObjectKey) {
         GetProductResponseDto response = mapper.map(product, GetProductResponseDto.class);
         response.setCategoryId(product.getCategory().getId());

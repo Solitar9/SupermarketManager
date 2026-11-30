@@ -6,7 +6,7 @@ import com.src.Dto.Request.Product.GetPagingProductRequestDto;
 import com.src.Service.Interface.ProductService;
 
 //Các API quản lý mặt hàng, đường dẫn gốc /api/products
-public class ProductController extends BaseController{
+public class ProductController extends BaseController {
 
     public ProductController(ProductService productService, AuthFilter authFilter) {
         super("/products", authFilter);

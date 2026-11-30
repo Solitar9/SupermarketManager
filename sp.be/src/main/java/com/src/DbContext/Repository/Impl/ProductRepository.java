@@ -6,6 +6,7 @@ import com.src.Dto.Request.Product.GetPagingProductRequestDto;
 import com.src.Entity.Product;
 import com.src.Shared.HttpRequest.BaseRequest.PagingExtension;
 import jakarta.persistence.TypedQuery;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ public class ProductRepository extends BaseRepository<Product> {
     public ProductRepository(SpDbContext db) {
         super(db, Product.class);
     }
+
     // Lấy danh sách mặt hàng có lọc + phân trang, JOIN FETCH category để tránh N+1 query
     public List<Product> findPaging(GetPagingProductRequestDto dto) {
         StringBuilder jpql = new StringBuilder("SELECT p FROM Product p JOIN FETCH p.category c");
@@ -23,6 +25,7 @@ public class ProductRepository extends BaseRepository<Product> {
         bindParams(query, dto);
         return PagingExtension.paging(query, dto).getResultList();
     }
+
     // Đếm tổng số mặt hàng khớp điều kiện lọc để FE tính số trang
     public long countPaging(GetPagingProductRequestDto dto) {
         StringBuilder jpql = new StringBuilder("SELECT COUNT(p) FROM Product p");
@@ -31,6 +34,7 @@ public class ProductRepository extends BaseRepository<Product> {
         bindParams(query, dto);
         return query.getSingleResult();
     }
+
     // Lấy ảnh đại diện (sortOrder nhỏ nhất) cho toàn bộ danh sách productIds trong 1 query
     public Map<Long, String> findThumbnailKeys(List<Long> productIds) {
         Map<Long, String> thumbnails = new HashMap<>();
@@ -50,6 +54,7 @@ public class ProductRepository extends BaseRepository<Product> {
         }
         return thumbnails;
     }
+
     private void appendWhere(StringBuilder jpql, GetPagingProductRequestDto dto) {
         StringBuilder conditions = new StringBuilder();
         if (hasKeyword(dto)) {
@@ -65,12 +70,14 @@ public class ProductRepository extends BaseRepository<Product> {
             jpql.append(" WHERE ").append(conditions);
         }
     }
+
     private void appendCondition(StringBuilder conditions, String condition) {
         if (!conditions.isEmpty()) {
             conditions.append(" AND ");
         }
         conditions.append(condition);
     }
+
     private void bindParams(TypedQuery<?> query, GetPagingProductRequestDto dto) {
         if (hasKeyword(dto)) {
             query.setParameter("keyword", "%" + dto.getKeyword().toLowerCase() + "%");
@@ -82,6 +89,7 @@ public class ProductRepository extends BaseRepository<Product> {
             query.setParameter("active", dto.getActive());
         }
     }
+
     private boolean hasKeyword(GetPagingProductRequestDto dto) {
         return dto.getKeyword() != null && !dto.getKeyword().isBlank();
     }
