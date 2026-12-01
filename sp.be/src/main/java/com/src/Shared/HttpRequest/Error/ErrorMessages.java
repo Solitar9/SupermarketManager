@@ -12,7 +12,10 @@ public final class ErrorMessages {
             ErrorCodes.NOT_FOUND, "Not found",
             ErrorCodes.FOUND, "Found",
             ErrorCodes.INTERNAL_SERVER_ERROR, "Internal server error",
-            ErrorCodes.MAX_NAME_LENGTH, "Độ dài của tên danh mục đang bị quá dài");
+            ErrorCodes.MAX_NAME_LENGTH, "Độ dài của tên danh mục đang bị quá dài",
+            ErrorCodes.NO_REQUEST, "Không có yêu cầu thay đổi nào được gửi đi",
+            ErrorCodes.UNABLE_TO_UNDER_0, "Không được nhỏ hơn 0",
+            ErrorCodes.SAME_NAME, "Bị trùng tên");
 
 
 
