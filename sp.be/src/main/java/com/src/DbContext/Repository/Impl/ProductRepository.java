@@ -10,7 +10,6 @@ public class ProductRepository extends BaseRepository<Product> {
     public ProductRepository(SpDbContext db) {
         super(db, Product.class);
     }
-
     //Truy vấn kiểm tra mã định danh sản phẩm có trùng hay không
     public boolean productExistByCode(String code, Long id) {
         String jpql = "SELECT COUNT(p) FROM Product p WHERE p.code = :code"
