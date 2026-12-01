@@ -25,7 +25,7 @@ public class Product extends BaseEntity {
     private String code;
 
     // Tên hiển thị của mặt hàng
-    @Column(length = 200, nullable = false)
+    @Column(length = 100, nullable = false)
     private String name;
 
     // Danh mục chứa mặt hàng (trỏ tới catalog.categories).
