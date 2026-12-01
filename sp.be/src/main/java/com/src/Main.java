@@ -5,14 +5,18 @@ import com.src.Controller.Base.BaseController;
 import com.src.Controller.CategoryController;
 import com.src.Controller.Filter.AuthFilter;
 import com.src.Controller.Filter.CorsFilter;
+import com.src.Controller.ProductController;
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Persistence.Seeder.UserSeeder;
 import com.src.DbContext.Repository.Impl.CategoryRepository;
+import com.src.DbContext.Repository.Impl.ProductRepository;
 import com.src.DbContext.Repository.Impl.UserRepository;
 import com.src.Service.Impl.AuthServiceImpl;
 import com.src.Service.Impl.CategoryServiceImpl;
+import com.src.Service.Impl.ProductServiceImpl;
 import com.src.Service.Interface.AuthService;
 import com.src.Service.Interface.CategoryService;
+import com.src.Service.Interface.ProductService;
 import com.src.Shared.Config.AppConfig;
 import com.src.Shared.Config.LoggerConfig;
 import com.src.Shared.Constant.AppConstants;
@@ -51,6 +55,7 @@ public class Main {
         // Truy vấn DB cho từng bảng
         UserRepository userRepository = new UserRepository(db);
         CategoryRepository categoryRepository = new CategoryRepository((db));
+        ProductRepository productRepository = new ProductRepository(db);
         //endregion
 
         //region Seeder
@@ -70,13 +75,15 @@ public class Main {
         // Xử lý nghiệp vụ
         AuthService authService = new AuthServiceImpl(db, userRepository, jwtProvider);
         CategoryService categoryService = new CategoryServiceImpl(db,categoryRepository );
+        ProductService productService = new ProductServiceImpl(db, productRepository);
         //endregion
 
         //region Controller
         // Khai báo các API, thêm controller mới vào danh sách này
         List<BaseController> controllers = List.of(
                 new AuthController(authService, authFilter),
-                new CategoryController(categoryService,authFilter));
+                new CategoryController(categoryService,authFilter),
+                new ProductController(productService, authFilter));
         //endregion
 
         //region HTTP server

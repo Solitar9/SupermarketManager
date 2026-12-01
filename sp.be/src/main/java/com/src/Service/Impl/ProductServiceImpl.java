@@ -1,0 +1,100 @@
+package com.src.Service.Impl;
+
+import com.src.DbContext.Persistence.Db.SpDbContext;
+import com.src.DbContext.Repository.Impl.ProductRepository;
+import com.src.Dto.Request.Category.CreateCategoryRequestDto;
+import com.src.Dto.Request.Product.CreateProductRequestDto;
+import com.src.Dto.Request.Product.UpdateProductRequestDto;
+import com.src.Dto.Response.Product.CreateProductResponseDto;
+import com.src.Dto.Response.Product.UpdateProductResponseDto;
+import com.src.Entity.Product;
+import com.src.Exception.UserFriendlyException;
+import com.src.Service.Base.BaseService;
+import com.src.Service.Interface.ProductService;
+import com.src.Shared.HttpRequest.Error.ErrorCodes;
+
+import java.math.BigDecimal;
+
+public class ProductServiceImpl extends BaseService implements ProductService {
+    private final ProductRepository productRepository;
+
+    public ProductServiceImpl(SpDbContext db, ProductRepository productRepository) {
+        super(db);
+        this.productRepository = productRepository;
+    }
+
+    //Service tạo sản phẩm
+    @Override
+    public CreateProductResponseDto createProduct(CreateProductRequestDto dto) {
+        logger.info("createProduct, name = " + (dto == null ? null : dto.getName()) + " code = " +
+                dto.getCode() + " category = " + dto.getCategory() + " price = " + dto.getPrice() + " unit = " + dto.getUnit() + " stockQuantity = 0 active = true");
+
+        //Dữ liệu chuẩn hóa
+        String name = dto.getName().trim();
+
+        Product saved = db.inTransaction(() -> {
+            if(productRepository.productExistByCode(dto.getCode(), null) == true) {
+                throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mã định danh không được trùng");
+            } else {
+                if(dto.getPrice().compareTo(BigDecimal.ZERO) < 0) {
+                    throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Giá mặt hàng không được phép nhỏ hơn 0");
+                } else {
+                    if(productRepository.findById(dto.getCategory().getId()).isEmpty()) {
+                        throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Danh mục mặt hàng phải tồn tại");
+                    } else {
+                        Product product = new Product();
+                        product.setName(name);
+                        product.setCategory(dto.getCategory());
+                        product.setPrice(dto.getPrice());
+                        product.setCode(dto.getCode());
+                        product.setUnit(dto.getUnit());
+                        return productRepository.save(product);
+                    }
+                }
+            }
+        });
+        return mapper.map(saved, CreateProductResponseDto.class);
+    }
+
+    //Service sửa thông tin sản phẩm
+    @Override
+    public UpdateProductResponseDto updateProduct(Long id, UpdateProductRequestDto dto) {
+        logger.info("updateProduct, name = " + dto.getName() + " price = " + dto.getPrice() + " unit = " + dto.getUnit() +
+                " category = " + dto.getCategory() + " active = " + dto.getActive());
+
+        if(dto == null) {
+            throw new UserFriendlyException(ErrorCodes.NO_REQUEST, "Không có thông tin nào để sửa");
+        }
+
+        String name = dto.getName().trim();
+        if(name.length() > 100) {
+            throw new UserFriendlyException(ErrorCodes.MAX_NAME_LENGTH, "Tên sản phẩm không được dài quá 100 kí tự");
+        }
+
+        if(productRepository.productExistByName(name, id)) {
+            throw new UserFriendlyException(ErrorCodes.SAME_NAME, "Tên sản phẩm bị trùng với sản phẩm khác");
+        }
+
+        if(dto.getPrice().compareTo(BigDecimal.ZERO) < 0) {
+            throw new UserFriendlyException(ErrorCodes.UNABLE_TO_UNDER_0, "Giá sản phẩm không được nhỏ hơn 0");
+        }
+
+        if(productRepository.findById(dto.getCategory().getId()).isEmpty()) {
+            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Danh mục không tồn tại");
+        }
+
+        Product updated = db.inTransaction(() -> {
+            Product product = productRepository.findById(id).orElseThrow(() ->
+                new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy sản phẩm"));
+
+            product.setName(dto.getName());
+            product.setUnit(dto.getUnit());
+            product.setPrice(dto.getPrice());
+            product.setCategory(dto.getCategory());
+            product.setActive(dto.getActive());
+            return productRepository.save(product);
+        });
+
+        return mapper.map(updated, UpdateProductResponseDto.class);
+    }
+}

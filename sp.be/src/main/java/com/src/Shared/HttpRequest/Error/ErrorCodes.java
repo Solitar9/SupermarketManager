@@ -11,6 +11,9 @@ public final class ErrorCodes {
     public static final int INTERNAL_SERVER_ERROR = 500;
 
     public static final int MAX_NAME_LENGTH = 601;
+    public static final int NO_REQUEST = 701;
+    public static final int UNABLE_TO_UNDER_0 = 301;
+    public static final int SAME_NAME = 302;
 
     private ErrorCodes() {
     }
