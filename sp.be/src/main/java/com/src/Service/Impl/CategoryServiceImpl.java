@@ -68,17 +68,25 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
             return result;
         });
     }
-
+    
+    // nhận vào một id danh mục và trả về thông tin chi tiết của danh mục đó
     @Override
     public GetCategoryResponseDto findById(Long id) {
-        Category saved = db.inTransaction(() -> {
-            if (id == null || id <= 0) {
-                throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
-            }
-            return categoryRepository.findById(id).orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục"));
+    logger.info("findById, id=" + id);
 
-        });
-        return mapper.map(saved, GetCategoryResponseDto.class);
+    // Kiểm tra đầu vào trước transaction để tránh mở kết nối DB thừa
+    if (id <= 0) {
+        throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
+    }
+
+    Category category = db.inTransaction(() ->
+            // Truy vấn theo id; ném lỗi nếu bản ghi không tồn tại
+            categoryRepository.findById(id)
+                    .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục"))
+    );
+
+    // Ánh xạ entity sang response DTO trước khi trả về
+    return mapper.map(category, GetCategoryResponseDto.class);
     }
 
     //Xóa danh mục
