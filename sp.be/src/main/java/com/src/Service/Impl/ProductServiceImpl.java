@@ -111,7 +111,13 @@ public class ProductServiceImpl extends BaseService implements ProductService {
             product.setUnit(dto.getUnit());
             return productRepository.save(product);
         });
-        return mapper.map(saved, CreateProductResponseDto.class);
+        logger.info("saved" + saved.getCategory().getId());
+
+        CreateProductResponseDto res = mapper.map(saved, CreateProductResponseDto.class);
+        Long categoryId = saved.getCategory().getId();
+        res.setCategoryId(categoryId);
+        return res;
+
     }
 
     //Service sửa thông tin sản phẩm
