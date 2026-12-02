@@ -2,39 +2,41 @@ package com.src.Service.Impl;
 
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Repository.Impl.CategoryRepository;
+import com.src.DbContext.Repository.Impl.ProductImageRepository;
 import com.src.DbContext.Repository.Impl.ProductRepository;
 import com.src.Dto.Request.Product.GetPagingProductRequestDto;
-import com.src.Dto.Response.Product.GetProductResponseDto;
+import com.src.Dto.Response.Product.*;
 import com.src.Entity.Category;
 import com.src.Entity.Product;
+import com.src.Entity.ProductImage;
 import com.src.Service.Base.BaseService;
 import com.src.Service.Interface.ProductService;
 import com.src.Shared.HttpRequest.BaseRequest.BaseResponsePagingDto;
 import com.src.Shared.HttpRequest.BaseRequest.PagingExtension;
 import java.util.List;
 import java.util.Map;
-import com.src.Dto.Request.Category.CreateCategoryRequestDto;
 import com.src.Dto.Request.Product.CreateProductRequestDto;
 import com.src.Dto.Request.Product.UpdateProductRequestDto;
-import com.src.Dto.Response.Product.CreateProductResponseDto;
-import com.src.Dto.Response.Product.UpdateProductResponseDto;
-import com.src.Entity.Product;
+import com.src.Dto.Response.Product.GetProductDetailResponseDto;
+import com.src.Dto.Response.Product.GetProductResponseDto;
+import com.src.Dto.Response.Product.ProductImageResponseDto;
 import com.src.Exception.UserFriendlyException;
-import com.src.Service.Base.BaseService;
-import com.src.Service.Interface.ProductService;
 import com.src.Shared.HttpRequest.Error.ErrorCodes;
-
 import java.math.BigDecimal;
+
 
 public class ProductServiceImpl extends BaseService implements ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+
     private static final int DEFAULT_PAGE_NUMBER = 1;
     private static final int DEFAULT_PAGE_SIZE = 10;
+    private final ProductImageRepository productImageRepository;
 
-    public ProductServiceImpl(SpDbContext db, ProductRepository productRepository, CategoryRepository categoryRepository) {
+    public ProductServiceImpl(SpDbContext db, ProductRepository productRepository, ProductImageRepository productImageRepository, CategoryRepository categoryRepository) {
         super(db);
         this.productRepository = productRepository;
+        this.productImageRepository = productImageRepository;
         this.categoryRepository = categoryRepository;
     }
 
@@ -149,5 +151,32 @@ public class ProductServiceImpl extends BaseService implements ProductService {
         });
 
         return mapper.map(updated, UpdateProductResponseDto.class);
+    }
+
+    @Override
+    public GetProductDetailResponseDto findById(Long id) {
+        logger.info("findById, id=" + id);
+
+        if (id == null || id <= 0) {
+            throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy mặt hàng");
+        }
+
+        return db.inTransaction(() -> {
+            Product product = productRepository.findById(id)
+                    .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy mặt hàng"));
+
+            List<ProductImage> images = productImageRepository.findByProductId(id);
+
+            GetProductDetailResponseDto response = mapper.map(product, GetProductDetailResponseDto.class);
+            if (product.getCategory() != null) {
+                response.setCategoryId(product.getCategory().getId());
+            }
+            response.setImages(
+                    images.stream()
+                            .map(img -> mapper.map(img, ProductImageResponseDto.class))
+                            .toList()
+            );
+            return response;
+        });
     }
 }
