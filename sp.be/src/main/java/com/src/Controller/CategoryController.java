@@ -30,7 +30,7 @@ public class CategoryController extends BaseController {
 
             return null;
         });
-        // PUT , sửa danh mục
+        // PUT /api/category/{id}: sửa tên, mô tả danh mục.
         put("/{id}", true, UpdateCategoryRequestDto.class,
                 exchange -> categoryService.update(
                         pathParamLong(exchange, "id"),
