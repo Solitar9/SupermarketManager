@@ -75,7 +75,7 @@ public class Main {
         // Xử lý nghiệp vụ
         AuthService authService = new AuthServiceImpl(db, userRepository, jwtProvider);
         CategoryService categoryService = new CategoryServiceImpl(db,categoryRepository );
-        ProductService productService = new ProductServiceImpl(db, productRepository);
+        ProductService productService = new ProductServiceImpl(db, productRepository, categoryRepository);
         //endregion
 
         //region Controller
