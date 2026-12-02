@@ -9,6 +9,7 @@ import com.src.Controller.ProductController;
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Persistence.Seeder.UserSeeder;
 import com.src.DbContext.Repository.Impl.CategoryRepository;
+import com.src.DbContext.Repository.Impl.ProductImageRepository;
 import com.src.DbContext.Repository.Impl.ProductRepository;
 import com.src.DbContext.Repository.Impl.UserRepository;
 import com.src.Service.Impl.AuthServiceImpl;
@@ -56,6 +57,7 @@ public class Main {
         UserRepository userRepository = new UserRepository(db);
         CategoryRepository categoryRepository = new CategoryRepository((db));
         ProductRepository productRepository = new ProductRepository(db);
+        ProductImageRepository productImageRepository = new ProductImageRepository(db);
         //endregion
 
         //region Seeder
@@ -75,7 +77,7 @@ public class Main {
         // Xử lý nghiệp vụ
         AuthService authService = new AuthServiceImpl(db, userRepository, jwtProvider);
         CategoryService categoryService = new CategoryServiceImpl(db,categoryRepository );
-        ProductService productService = new ProductServiceImpl(db, productRepository);
+        ProductService productService = new ProductServiceImpl(db, productRepository, productImageRepository, categoryRepository);
         //endregion
 
         //region Controller

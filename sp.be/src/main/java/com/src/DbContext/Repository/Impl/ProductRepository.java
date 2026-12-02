@@ -10,15 +10,13 @@ import jakarta.persistence.TypedQuery;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import com.src.Entity.Product;
-import jakarta.persistence.TypedQuery;
 
 public class ProductRepository extends BaseRepository<Product> {
-
     public ProductRepository(SpDbContext db) {
         super(db, Product.class);
     }
-        // Lấy danh sách mặt hàng có lọc + phân trang, JOIN FETCH category để tránh N+1 query
+
+    // Lấy danh sách mặt hàng có lọc + phân trang, JOIN FETCH category để tránh N+1 query
     public List<Product> findPaging(GetPagingProductRequestDto dto) {
         StringBuilder jpql = new StringBuilder("SELECT p FROM Product p JOIN FETCH p.category c");
         appendWhere(jpql, dto);
@@ -95,7 +93,7 @@ public class ProductRepository extends BaseRepository<Product> {
     private boolean hasKeyword(GetPagingProductRequestDto dto) {
         return dto.getKeyword() != null && !dto.getKeyword().isBlank();
     }
-  
+
     //Truy vấn kiểm tra mã định danh sản phẩm có trùng hay không
     public boolean productExistByCode(String code, Long id) {
         String jpql = "SELECT COUNT(p) FROM Product p WHERE p.code = :code"
