@@ -8,7 +8,7 @@ public class UpdateProductRequestDto {
     private String name;
     private BigDecimal price;
     private String unit;
-    private Category category;
+    private Long categoryId;
     private boolean active;
 
     public String getName() {
@@ -32,11 +32,11 @@ public class UpdateProductRequestDto {
         this.unit = unit;
     }
 
-    public Category getCategory() {
-        return category;
+    public Long getCategoryId() {
+        return categoryId;
     }
-    public void setCategory(Category category) {
-        this.category = category;
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
     }
 
     public boolean getActive() {

@@ -8,7 +8,7 @@ public class CreateProductResponseDto {
 
     private String code;
     private String name;
-    private Category category;
+    private Long categoryId;
     private BigDecimal price;
     private String unit;
     private int stockQuantity = 0;
@@ -28,11 +28,11 @@ public class CreateProductResponseDto {
         this.name = name;
     }
 
-    public Category getCategory() {
-        return category;
+    public Long getCategoryId() {
+        return categoryId;
     }
-    public void setCategory(Category category) {
-        this.category = category;
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
     }
 
     public BigDecimal getPrice() {

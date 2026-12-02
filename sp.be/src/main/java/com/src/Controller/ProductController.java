@@ -2,7 +2,9 @@ package com.src.Controller;
 
 import com.src.Controller.Base.BaseController;
 import com.src.Controller.Filter.AuthFilter;
+import com.src.Dto.Request.Product.CreateProductRequestDto;
 import com.src.Dto.Request.Product.GetPagingProductRequestDto;
+import com.src.Dto.Request.Product.UpdateProductRequestDto;
 import com.src.Service.Interface.ProductService;
 
 
