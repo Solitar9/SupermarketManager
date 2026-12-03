@@ -12,3 +12,4 @@ export interface IGetCategory {
 }
 
 export interface IGetPagingCategory  extends IBaseRequestPaging{}
+export interface IUpdateCategory extends ICreateCategory {}

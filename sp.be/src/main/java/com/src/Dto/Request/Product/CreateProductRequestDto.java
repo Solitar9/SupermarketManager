@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 public class CreateProductRequestDto {
     private String code;
     private String name;
-    private Category category;
+    private Long categoryId;
     private BigDecimal price;
     private String unit;
     private int stockQuantity = 0;
@@ -26,11 +26,11 @@ public class CreateProductRequestDto {
         this.name = name;
     }
 
-    public Category getCategory() {
-        return category;
+    public Long getCategoryId() {
+        return categoryId;
     }
-    public void setCategory(Category category) {
-        this.category = category;
+    public void setCategoryId(Category category) {
+        this.categoryId = categoryId;
     }
 
     public BigDecimal getPrice() {
