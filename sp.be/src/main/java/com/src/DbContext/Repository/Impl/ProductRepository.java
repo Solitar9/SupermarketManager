@@ -11,11 +11,6 @@ import java.util.List;
 
 public class ProductRepository extends BaseRepository<Product> {
 
-    private static final String PAGING_WHERE =
-            " WHERE (:keyword IS NULL OR LOWER(p.code) LIKE :keyword OR LOWER(p.name) LIKE :keyword)"
-                    + " AND (:categoryId IS NULL OR p.category.id = :categoryId)"
-                    + " AND (:active IS NULL OR p.active = :active)";
-
     public ProductRepository(SpDbContext db) {
         super(db, Product.class);
     }
@@ -24,7 +19,12 @@ public class ProductRepository extends BaseRepository<Product> {
     public List<Product> findPaging(GetPagingProductRequestDto dto) {
         String keyword = dto.getKeyword() == null ? null : "%" + dto.getKeyword().toLowerCase() + "%";
         TypedQuery<Product> query = db.entityManager()
-                .createQuery("SELECT p FROM Product p JOIN FETCH p.category c" + PAGING_WHERE + " ORDER BY p.id DESC",
+                .createQuery(
+                        "SELECT p FROM Product p JOIN FETCH p.category c"
+                                + " WHERE (:keyword IS NULL OR LOWER(p.code) LIKE :keyword OR LOWER(p.name) LIKE :keyword)"
+                                + " AND (:categoryId IS NULL OR p.category.id = :categoryId)"
+                                + " AND (:active IS NULL OR p.active = :active)"
+                                + " ORDER BY p.id DESC",
                         Product.class)
                 .setParameter("keyword", keyword)
                 .setParameter("categoryId", dto.getCategoryId())
@@ -36,7 +36,12 @@ public class ProductRepository extends BaseRepository<Product> {
     public long countPaging(GetPagingProductRequestDto dto) {
         String keyword = dto.getKeyword() == null ? null : "%" + dto.getKeyword().toLowerCase() + "%";
         return db.entityManager()
-                .createQuery("SELECT COUNT(p) FROM Product p" + PAGING_WHERE, Long.class)
+                .createQuery(
+                        "SELECT COUNT(p) FROM Product p"
+                                + " WHERE (:keyword IS NULL OR LOWER(p.code) LIKE :keyword OR LOWER(p.name) LIKE :keyword)"
+                                + " AND (:categoryId IS NULL OR p.category.id = :categoryId)"
+                                + " AND (:active IS NULL OR p.active = :active)",
+                        Long.class)
                 .setParameter("keyword", keyword)
                 .setParameter("categoryId", dto.getCategoryId())
                 .setParameter("active", dto.getActive())
