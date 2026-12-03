@@ -3,9 +3,13 @@ package com.src.Dto.Response.Product;
 import com.src.Entity.Category;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class CreateProductResponseDto {
 
+    // Đã thêm: id để FE gọi tiếp API khác, images để hiện ảnh vừa tải lên
+    private Long id;
+    private List<ProductImageResponseDto> images;
     private String code;
     private String name;
     private Long categoryId;
@@ -13,6 +17,21 @@ public class CreateProductResponseDto {
     private String unit;
     private int stockQuantity = 0;
     private boolean active = true;
+
+    // Đã thêm: getter, setter cho id và images
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public List<ProductImageResponseDto> getImages() {
+        return images;
+    }
+    public void setImages(List<ProductImageResponseDto> images) {
+        this.images = images;
+    }
 
     public String getCode() {
         return code;
