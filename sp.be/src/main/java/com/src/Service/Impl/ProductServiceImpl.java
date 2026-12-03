@@ -97,8 +97,12 @@ public class ProductServiceImpl extends BaseService implements ProductService {
         Product saved = db.inTransaction(() -> {
             Category category = categoryRepository.findById(dto.getCategoryId())
                     .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục"));
+
             if(productRepository.productExistByCode(code, null) == true) {
                 throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mã định danh không được trùng");
+            }
+            if(productRepository.productExistByName(name, null)) {
+                throw new UserFriendlyException(ErrorCodes.SAME_NAME, "Tên sản phẩm bị trùng với sản phẩm khác");
             }
             if(dto.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
                 throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Giá mặt hàng không được phép nhỏ hơn 0");
@@ -126,16 +130,16 @@ public class ProductServiceImpl extends BaseService implements ProductService {
         logger.info("updateProduct, name = " + dto.getName() + " price = " + dto.getPrice() + " unit = " + dto.getUnit() +
                 " category = " + dto.getCategoryId() + " active = " + dto.getActive());
 
+        String name = dto.getName().trim();
+        if(name.length() > 100) {
+            throw new UserFriendlyException(ErrorCodes.MAX_NAME_LENGTH, "Tên sản phẩm không được dài quá 100 kí tự");
+        }
+
         Product updated = db.inTransaction(() -> {
             Product product = productRepository.findById(id).orElseThrow(() ->
                 new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy sản phẩm"));
             if(dto == null) {
                 throw new UserFriendlyException(ErrorCodes.NO_REQUEST, "Không có thông tin nào để sửa");
-            }
-
-            String name = dto.getName().trim();
-            if(name.length() > 100) {
-                throw new UserFriendlyException(ErrorCodes.MAX_NAME_LENGTH, "Tên sản phẩm không được dài quá 100 kí tự");
             }
 
             if(productRepository.productExistByName(name, id)) {
@@ -156,7 +160,10 @@ public class ProductServiceImpl extends BaseService implements ProductService {
             return productRepository.save(product);
         });
 
-        return mapper.map(updated, UpdateProductResponseDto.class);
+        UpdateProductResponseDto res = mapper.map(updated, UpdateProductResponseDto.class);
+        Long categoryId = updated.getCategory().getId();
+        res.setCategoryId(categoryId);
+        return res;
     }
 
     @Override
@@ -183,6 +190,24 @@ public class ProductServiceImpl extends BaseService implements ProductService {
                             .toList()
             );
             return response;
+        });
+    }
+
+    //Service xóa mặt hàng
+    @Override
+    public void deleteProduct (Long id) {
+        logger.info("delete, id =" + id);
+        db.runInTransaction(() -> {
+            if(productRepository.findById(id).isEmpty()) {
+                throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy sản phẩm cần xóa");
+            }
+            if(productRepository.existedProductInStock(id)) {
+                throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mặt hàng muốn xóa vẫn còn tồn kho");
+            }
+            if(productRepository.productIsActive(id)) {
+                throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mặt hàng muốn xóa vẫn đang kinh doanh");
+            }
+            productRepository.deleteById(id);
         });
     }
 }

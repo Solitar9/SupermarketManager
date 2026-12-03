@@ -27,5 +27,13 @@ public class ProductController extends BaseController {
                         pathParamLong(exchange, "id"),
                         readBody(exchange, UpdateProductRequestDto.class)));
         get("/{id}", true, exchange -> productService.findById(pathParamLong(exchange, "id")));
+
+        //Delete, xóa mặt hàng( xóa cứng khỏi database, nhưng không xóa các dòng phiếu nhập và hóa đơn liên quan)
+        delete("/{id}", true, exchange -> {
+            productService.deleteProduct(pathParamLong(exchange, "id"));
+            return null;
+        });
+
+
     }
 }
