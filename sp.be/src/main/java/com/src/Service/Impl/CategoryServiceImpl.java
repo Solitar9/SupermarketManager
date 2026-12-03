@@ -21,6 +21,9 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
 
     private final CategoryRepository categoryRepository;
 
+    private static final int MAX_NAME_LENGTH = 100;
+    private static final int MAX_DESCRIPTION_LENGTH = 1000;
+
     public CategoryServiceImpl(SpDbContext db, CategoryRepository categoryRepository) {
         super(db);
         this.categoryRepository = categoryRepository;
@@ -35,7 +38,7 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
         String name = dto.getName().trim();
         String description = isBlank(dto.getDescription()) ? null : dto.getDescription().trim();
 
-        if (name.length() > 100) {
+        if (name.length() > MAX_NAME_LENGTH) {
             throw new UserFriendlyException(ErrorCodes.MAX_NAME_LENGTH);
         }
 
@@ -68,17 +71,25 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
             return result;
         });
     }
-
+    
+    // nhận vào một id danh mục và trả về thông tin chi tiết của danh mục đó
     @Override
     public GetCategoryResponseDto findById(Long id) {
-        Category saved = db.inTransaction(() -> {
-            if (id == null || id <= 0) {
-                throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
-            }
-            return categoryRepository.findById(id).orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục"));
+    logger.info("findById, id=" + id);
 
-        });
-        return mapper.map(saved, GetCategoryResponseDto.class);
+    // Kiểm tra đầu vào trước transaction để tránh mở kết nối DB thừa
+    if (id <= 0) {
+        throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục");
+    }
+
+    Category category = db.inTransaction(() ->
+            // Truy vấn theo id; ném lỗi nếu bản ghi không tồn tại
+            categoryRepository.findById(id)
+                    .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục"))
+    );
+
+    // Ánh xạ entity sang response DTO trước khi trả về
+    return mapper.map(category, GetCategoryResponseDto.class);
     }
 
     //Xóa danh mục
@@ -97,21 +108,26 @@ public class CategoryServiceImpl extends BaseService implements CategoryService 
             }
         });
     }
+
+    // Sửa danh mục: kiểm tra dữ liệu nhập -> tìm danh mục -> kiểm tra trùng tên với danh mục khác -> lưu.
     @Override
     public GetCategoryResponseDto update(Long id, UpdateCategoryRequestDto dto) {
         logger.info("update category, id = " + id + ", name = " + (dto == null ? null : dto.getName()));
 
+        //kiểm tra dto null
         if (dto == null || isBlank(dto.getName())) {
             throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Tên danh mục không được để trống");
         }
 
+        //làm sạch dữ liệu - xóa khoảng trắng
         String name = dto.getName().trim();
         String description = isBlank(dto.getDescription()) ? null : dto.getDescription().trim();
 
-        if (name.length() > 100) {
+        //giới hạn độ dài tên danh mục và mô tả
+        if (name.length() > MAX_NAME_LENGTH) {
             throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Tên danh mục tối đa 100 ký tự");
         }
-        if (description != null && description.length() > 1000) {
+        if (description != null && description.length() > MAX_DESCRIPTION_LENGTH) {
             throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mô tả danh mục tối đa 1000 ký tự");
         }
 
