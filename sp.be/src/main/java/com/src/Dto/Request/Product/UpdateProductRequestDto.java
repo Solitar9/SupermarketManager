@@ -2,7 +2,9 @@ package com.src.Dto.Request.Product;
 
 import com.src.Entity.Category;
 
+import com.src.Shared.Image.ImageRequestDto;
 import java.math.BigDecimal;
+import java.util.List;
 
 public class UpdateProductRequestDto {
     private String name;
@@ -10,6 +12,24 @@ public class UpdateProductRequestDto {
     private String unit;
     private Long categoryId;
     private boolean active;
+    // Đã thêm: images là ảnh tải thêm, deletedImageIds là id các ảnh cần xoá. Không gửi thì giữ nguyên ảnh
+    private List<ImageRequestDto> images;
+    private List<Long> deletedImageIds;
+
+    // Đã thêm: getter, setter cho images và deletedImageIds
+    public List<ImageRequestDto> getImages() {
+        return images;
+    }
+    public void setImages(List<ImageRequestDto> images) {
+        this.images = images;
+    }
+
+    public List<Long> getDeletedImageIds() {
+        return deletedImageIds;
+    }
+    public void setDeletedImageIds(List<Long> deletedImageIds) {
+        this.deletedImageIds = deletedImageIds;
+    }
 
     public String getName() {
         return name;

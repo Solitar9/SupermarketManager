@@ -1,7 +1,9 @@
 package com.src.Dto.Request.Product;
 
 import com.src.Entity.Category;
+import com.src.Shared.Image.ImageRequestDto;
 import java.math.BigDecimal;
+import java.util.List;
 
 public class CreateProductRequestDto {
     private String code;
@@ -11,6 +13,16 @@ public class CreateProductRequestDto {
     private String unit;
     private int stockQuantity = 0;
     private boolean active = true;
+    // Đã thêm: ảnh của mặt hàng, không bắt buộc, ảnh đầu tiên làm ảnh đại diện
+    private List<ImageRequestDto> images;
+
+    // Đã thêm: getter, setter cho images
+    public List<ImageRequestDto> getImages() {
+        return images;
+    }
+    public void setImages(List<ImageRequestDto> images) {
+        this.images = images;
+    }
 
     public String getCode() {
         return code;
