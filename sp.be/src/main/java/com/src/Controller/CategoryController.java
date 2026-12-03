@@ -19,6 +19,7 @@ public class CategoryController extends BaseController {
         //Lấy thông tin danh sách danh mục
         get("", true, GetPagingCategoryRequestDto.class,
                 exchange -> categoryService.findPaging(readQuery(exchange, GetPagingCategoryRequestDto.class)));
+        // GET : xem 1 danh mục.
         get("/{id}", true, exchange -> categoryService.findById(pathParamLong(exchange, "id")));
 
         //Delete, xóa danh mục theo id
@@ -29,7 +30,7 @@ public class CategoryController extends BaseController {
 
             return null;
         });
-        // PUT , sửa danh mục
+        // PUT /api/category/{id}: sửa tên, mô tả danh mục.
         put("/{id}", true, UpdateCategoryRequestDto.class,
                 exchange -> categoryService.update(
                         pathParamLong(exchange, "id"),
