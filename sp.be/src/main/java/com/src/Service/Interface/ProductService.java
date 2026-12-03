@@ -19,4 +19,7 @@ public interface ProductService {
     public GetProductDetailResponseDto findById(Long id);
 
     BaseResponsePagingDto<GetProductResponseDto> findPaging(GetPagingProductRequestDto dto);
+
+    public void deleteProduct(Long id);
+
 }

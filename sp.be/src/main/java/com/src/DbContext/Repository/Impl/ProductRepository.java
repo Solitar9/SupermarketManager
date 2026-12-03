@@ -110,7 +110,7 @@ public class ProductRepository extends BaseRepository<Product> {
 
     //Truy vấn kiểm tra tên sản phẩm có trùng hay không
     public boolean productExistByName(String name, Long id) {
-        String jpql = "SELECT COUNT(p) FROM Product p WHERE p.name = :name"
+        String jpql = "SELECT COUNT(p) FROM Product p WHERE LOWER(p.name) = LOWER(:name)"
                 + (id != null ? " AND p.id <> :id" : "");
         TypedQuery<Long> query = db.entityManager().createQuery(jpql, Long.class)
                 .setParameter("name", name);
@@ -120,5 +120,28 @@ public class ProductRepository extends BaseRepository<Product> {
         return query.getSingleResult() > 0;
     }
 
+    //Truy vấn kiểm tra mặt hàng có còn sản phẩm trong kho hay không
+    public boolean existedProductInStock(Long id) {
+        return db.entityManager()
+                .createQuery("SELECT COUNT(p) FROM Product p WHERE p.id = :id AND p.stockQuantity > 0", Long.class)
+                .setParameter("id", id)
+                .getSingleResult() > 0;
+    }
+
+    //Truy vấn kiểm tra mặt hàng có ở trạng thái active = true (trạng thái đang kinh doanh) hay không
+    public boolean productIsActive(Long id) {
+        return db.entityManager()
+                .createQuery("SELECT COUNT(p) FROM Product p WHERE p.id = :id AND p.active = true", Long.class)
+                .setParameter("id", id)
+                .getSingleResult() > 0;
+    }
+
+    //Truy vấn xóa mặt hàng bằng Id
+    public void deleteById(Long id) {
+        db.entityManager()
+                .createQuery("DELETE FROM Product p WHERE p.id = :id")
+                .setParameter("id", id)
+                .executeUpdate();
+    }
 
 }
