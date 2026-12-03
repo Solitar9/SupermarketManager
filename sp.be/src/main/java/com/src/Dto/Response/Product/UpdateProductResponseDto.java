@@ -3,13 +3,32 @@ package com.src.Dto.Response.Product;
 import com.src.Entity.Category;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class UpdateProductResponseDto {
+    // Đã thêm: id và danh sách ảnh sau khi sửa
+    private Long id;
+    private List<ProductImageResponseDto> images;
     private String name;
     private BigDecimal price;
     private String unit;
     private Long categoryId;
     private boolean active;
+
+    // Đã thêm: getter, setter cho id và images
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public List<ProductImageResponseDto> getImages() {
+        return images;
+    }
+    public void setImages(List<ProductImageResponseDto> images) {
+        this.images = images;
+    }
 
     public String getName() {
         return name;

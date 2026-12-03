@@ -23,6 +23,11 @@ public class ProductImageRepository extends BaseRepository<ProductImage> {
                 .getResultList();
     }
 
+    // Đã thêm: xoá 1 dòng ảnh (file trên kho do service xoá)
+    public void delete(ProductImage image) {
+        db.entityManager().remove(image);
+    }
+
     // Lấy ảnh đại diện (sortOrder nhỏ nhất) cho toàn bộ danh sách productIds trong 1 query
     public Map<Long, String> findThumbnailKeys(List<Long> productIds) {
         Map<Long, String> thumbnails = new HashMap<>();
