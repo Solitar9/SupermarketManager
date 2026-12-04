@@ -12,10 +12,13 @@ export const appRoutes: Routes = [
         component: AppLayout,
         canActivate: [authGuard],
         children: [
-             { path: '', data: { title: 'Dashboard' }, component: Dashboard },
+            { path: '', data: { title: 'Dashboard', breadcrumb: 'Dashboard' }, component: Dashboard },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
-           { path: 'documentation', data: { breadcrumb: 'Documentation' }, component: Documentation },
+            { path: 'documentation', data: { title: 'Documentation', breadcrumb: 'Documentation' }, component: Documentation },
             { path: 'category', loadChildren: () => import('./app/pages/category/category.route') }
+            // Bỏ comment khi đã có trang (nhớ thêm dấu phẩy sau dòng 'category')
+            // { path: 'product', loadChildren: () => import('./app/pages/product/product.route') },
+            // { path: 'explore', loadChildren: () => import('./app/pages/explore/explore.route') }
         ]
     },
     { path: 'landing', component: Landing },
