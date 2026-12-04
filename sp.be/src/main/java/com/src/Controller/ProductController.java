@@ -27,5 +27,21 @@ public class ProductController extends BaseController {
                         pathParamLong(exchange, "id"),
                         readBody(exchange, UpdateProductRequestDto.class)));
         get("/{id}", true, exchange -> productService.findById(pathParamLong(exchange, "id")));
+
+        // Đã thêm: GET /api/products/{id}/images: lấy danh sách ảnh của mặt hàng kèm link xem
+        get("/{id}/images", true, exchange -> productService.findImages(pathParamLong(exchange, "id")));
+
+        // Đã thêm: GET /api/products/{id}/images/{imageId}: lấy 1 ảnh của mặt hàng kèm link xem
+        get("/{id}/images/{imageId}", true, exchange -> productService.findImage(
+                pathParamLong(exchange, "id"),
+                pathParamLong(exchange, "imageId")));
+
+        //Delete, xóa mặt hàng( xóa cứng khỏi database, nhưng không xóa các dòng phiếu nhập và hóa đơn liên quan)
+        delete("/{id}", true, exchange -> {
+            productService.deleteProduct(pathParamLong(exchange, "id"));
+            return null;
+        });
+
+
     }
 }
