@@ -6,11 +6,11 @@ import com.src.Dto.Request.StockAdjustment.GetPagingStockAdjustmentRequestDto;
 import com.src.Entity.StockAdjustment;
 import com.src.Shared.HttpRequest.BaseRequest.PagingExtension;
 import jakarta.persistence.TypedQuery;
-
 import java.util.List;
+import com.src.Entity.Product;
+import com.src.Entity.StockAdjustment;
 
 public class StockAdjustmentRepository extends BaseRepository<StockAdjustment> {
-
     public StockAdjustmentRepository(SpDbContext db) {
         super(db, StockAdjustment.class);
     }
@@ -40,5 +40,12 @@ public class StockAdjustmentRepository extends BaseRepository<StockAdjustment> {
                 .setParameter("productId", dto.getProductId())
                 .setParameter("keyword", keyword)
                 .getSingleResult();
+    }
+    //Truy vấn kiểm tra có điều chỉnh tồn kho nào thuộc về sản phẩm hay không
+    public boolean isStockAdjusmentBelongToProduct(Product product) {
+        return db.entityManager()
+                .createQuery("SELECT COUNT(s) FROM StockAdjustment s WHERE s.product = :product", Long.class)
+                .setParameter("product", product)
+                .getSingleResult() > 0;
     }
 }
