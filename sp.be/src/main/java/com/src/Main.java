@@ -12,6 +12,8 @@ import com.src.DbContext.Repository.Impl.CategoryRepository;
 import com.src.DbContext.Repository.Impl.ProductImageRepository;
 import com.src.DbContext.Repository.Impl.ProductRepository;
 import com.src.DbContext.Repository.Impl.UserRepository;
+import com.src.External.Storage.Impl.MinioStorageService;
+import com.src.External.Storage.Interface.StorageService;
 import com.src.Service.Impl.AuthServiceImpl;
 import com.src.Service.Impl.CategoryServiceImpl;
 import com.src.Service.Impl.ProductServiceImpl;
@@ -73,11 +75,16 @@ public class Main {
         CorsFilter corsFilter = new CorsFilter(AppConfig.get("cors.allowed-origins"));
         //endregion
 
+        //region Storage
+        // Đã thêm: lưu file trên MinIO, service nào cần thì nhận StorageService qua constructor
+        StorageService storageService = new MinioStorageService();
+        //endregion
+
         //region Service
         // Xử lý nghiệp vụ
         AuthService authService = new AuthServiceImpl(db, userRepository, jwtProvider);
         CategoryService categoryService = new CategoryServiceImpl(db,categoryRepository );
-        ProductService productService = new ProductServiceImpl(db, productRepository, productImageRepository, categoryRepository);
+        ProductService productService = new ProductServiceImpl(db, productRepository, productImageRepository, categoryRepository, storageService);
         //endregion
 
         //region Controller
