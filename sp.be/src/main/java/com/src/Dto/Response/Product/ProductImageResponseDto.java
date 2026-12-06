@@ -1,7 +1,5 @@
 package com.src.Dto.Response.Product;
 
-import java.time.Instant; // hoặc LocalDateTime tùy Entity của bạn
-
 public class ProductImageResponseDto {
     private Long id;
     private String objectKey;
