@@ -2,6 +2,8 @@ package com.src.Controller;
 
 import com.src.Controller.Base.BaseController;
 import com.src.Controller.Filter.AuthFilter;
+import com.src.Dto.Request.ImportReceipt.GetPagingImportReceiptRequestDto;
+import com.src.Service.Interface.ImportReceiptService;
 import com.src.Dto.Request.Import.CreateImportReceiptRequestDto;
 import com.src.Service.Interface.ImportReceiptService;
 
@@ -12,5 +14,8 @@ public class ImportReceiptController  extends BaseController {
         //Post, thêm hóa đơn
         post("", true, CreateImportReceiptRequestDto.class,
                 exchange -> importReceiptService.CreateImportReceipt(readBody(exchange, CreateImportReceiptRequestDto.class)));
+         // GET /api/import-receipts: lấy danh sách phiếu nhập có phân trang, tìm theo mã/nhà cung cấp, lọc khoảng ngày
+        get("", true, GetPagingImportReceiptRequestDto.class,
+                exchange -> importReceiptService.findPaging(readQuery(exchange, GetPagingImportReceiptRequestDto.class)));
     }
 }
