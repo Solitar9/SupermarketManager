@@ -38,7 +38,7 @@ public class ImportReceiptServiceImpl extends BaseService implements ImportRecei
             dto.setUnit(product.getUnit());
         }
 
-        int quantity = item.getQuantity() != null ? item.getQuantity() : 0;
+        int quantity = item.getQuantity();
         BigDecimal importPrice = item.getImportPrice() != null ? item.getImportPrice() : BigDecimal.ZERO;
         BigDecimal totalPrice = importPrice.multiply(BigDecimal.valueOf(quantity));
 
