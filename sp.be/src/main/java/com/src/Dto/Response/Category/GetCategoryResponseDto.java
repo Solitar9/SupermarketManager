@@ -1,30 +1,45 @@
 package com.src.Dto.Response.Category;
 
+import com.src.Dto.Response.Product.ProductImageResponseDto;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class GetCategoryResponseDto {
     private Long id;
     private String name;
     private String description;
+    private List<ProductImageResponseDto> images = new ArrayList<>();
 
-
-    public  Long getId(){
-        return  id;
+    public Long getId() {
+        return id;
     }
-    public void setId(Long id){
+
+    public void setId(Long id) {
         this.id = id;
     }
-    public String getName(){ //lấy tên danh mục
+
+    public String getName() {
         return name;
     }
 
-    public void setName(String name) { //tạo tên cho danh mục hàng mới(hoặc thay đổi tên danh mục hàng cũ)
+    public void setName(String name) {
         this.name = name;
     }
 
-    public String getDescription() {  //lấy mô tả của danh mục hàng
+    public String getDescription() {
         return description;
     }
 
-    public void setDescription(String description) { //Tạo mô tả cho danh mục hàng
+    public void setDescription(String description) {
         this.description = description;
+    }
+
+    public List<ProductImageResponseDto> getImages() {
+        return images;
+    }
+
+    public void setImages(List<ProductImageResponseDto> images) {
+        this.images = images;
     }
 }
