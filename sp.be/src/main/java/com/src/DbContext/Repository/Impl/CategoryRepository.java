@@ -4,6 +4,7 @@ import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Repository.Base.BaseRepository;
 import com.src.Dto.Request.Category.GetPagingCategoryRequestDto;
 import com.src.Entity.Category;
+import com.src.Entity.ProductImage;
 import com.src.Shared.HttpRequest.BaseRequest.PagingExtension;
 import jakarta.persistence.TypedQuery;
 
@@ -63,6 +64,17 @@ public class CategoryRepository extends BaseRepository<Category> {
                 .setParameter("id", id)
                 .executeUpdate();
     }
-
+    // Lấy danh sách ảnh của các mặt hàng thuộc danh mục theo categoryId
+    public List<ProductImage> findImagesByCategoryId(Long categoryId) {
+        return db.entityManager()
+                .createQuery(
+                        "SELECT img FROM ProductImage img"
+                                + " WHERE img.product.category.id = :categoryId"
+                                + " ORDER BY img.id ASC",
+                        ProductImage.class
+                )
+                .setParameter("categoryId", categoryId)
+                .getResultList();
+    }
 
 }
