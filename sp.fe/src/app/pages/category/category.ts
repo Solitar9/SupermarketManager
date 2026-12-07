@@ -7,7 +7,7 @@ import { SharedImports } from '@/shared/import.shared';
 import { ICustomEmit, IColumn } from '@/shared/models/data-table.models';
 import { Component, inject, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { TblAction } from './tbl-action';
+import { TblAction } from './tbl-action/tbl-action';
 
 @Component({
     selector: 'app-category',
