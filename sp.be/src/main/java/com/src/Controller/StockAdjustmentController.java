@@ -14,5 +14,9 @@ public class StockAdjustmentController extends BaseController {
         // GET /api/stock-adjustments: lấy danh sách lịch sử thay đổi tồn kho có phân trang và lọc theo productId
         get("", true, GetPagingStockAdjustmentRequestDto.class,
                 exchange -> stockAdjustmentService.findPaging(readQuery(exchange, GetPagingStockAdjustmentRequestDto.class)));
+        // GET /api/stock-adjustments: lấy lịch sử điều chỉnh tồn kho, lọc theo productId và phân trang
+        get("", true, GetPagingStockAdjustmentRequestDto.class,
+                exchange -> stockAdjustmentService.findPaging(
+                        readQuery(exchange, GetPagingStockAdjustmentRequestDto.class)));
     }
 }

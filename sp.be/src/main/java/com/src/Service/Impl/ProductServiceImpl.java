@@ -1,9 +1,7 @@
 package com.src.Service.Impl;
 
 import com.src.DbContext.Persistence.Db.SpDbContext;
-import com.src.DbContext.Repository.Impl.CategoryRepository;
-import com.src.DbContext.Repository.Impl.ProductImageRepository;
-import com.src.DbContext.Repository.Impl.ProductRepository;
+import com.src.DbContext.Repository.Impl.*;
 import com.src.Dto.Request.Product.GetPagingProductRequestDto;
 import com.src.Shared.Image.ImageDecoder;
 import com.src.External.Storage.Interface.StorageService;
@@ -35,15 +33,21 @@ public class ProductServiceImpl extends BaseService implements ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final ProductImageRepository productImageRepository;
+    private final ImportReceiptItemRepository importReceiptItemRepository;
+    private final OrderItemRepository orderItemRepository;
+    private final StockAdjustmentRepository stockAdjustmentRepository;
     // Đã thêm: kho lưu file, chỉ biết interface nên không phụ thuộc MinIO
     private final StorageService storageService;
 
-    public ProductServiceImpl(SpDbContext db, ProductRepository productRepository, ProductImageRepository productImageRepository, CategoryRepository categoryRepository, StorageService storageService) {
+    public ProductServiceImpl(SpDbContext db, ProductRepository productRepository, ProductImageRepository productImageRepository, CategoryRepository categoryRepository, StorageService storageService, ImportReceiptItemRepository importReceiptItemRepository, OrderItemRepository orderItemRepository, StockAdjustmentRepository stockAdjustmentRepository) {
         super(db);
         this.storageService = storageService;
         this.productRepository = productRepository;
         this.productImageRepository = productImageRepository;
         this.categoryRepository = categoryRepository;
+        this.importReceiptItemRepository = importReceiptItemRepository;
+        this.orderItemRepository = orderItemRepository;
+        this.stockAdjustmentRepository = stockAdjustmentRepository;
     }
 
     // Lấy danh sách mặt hàng: truy vấn danh sách + tổng số -> gắn ảnh đại diện
@@ -291,16 +295,13 @@ public class ProductServiceImpl extends BaseService implements ProductService {
     public void deleteProduct (Long id) {
         logger.info("delete, id =" + id);
         db.runInTransaction(() -> {
-            if(productRepository.findById(id).isEmpty()) {
-                throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy sản phẩm cần xóa");
+            Product product = productRepository.findById(id)
+                    .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy sản phẩm"));
+            if(importReceiptItemRepository.isProductIdExist(product) || orderItemRepository.isProductExistInOrder(product) || stockAdjustmentRepository.isStockAdjusmentBelongToProduct(product)) {
+                product.setActive(false);
+            } else {
+                productRepository.deleteById(id);
             }
-            if(productRepository.existedProductInStock(id)) {
-                throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mặt hàng muốn xóa vẫn còn tồn kho");
-            }
-            if(productRepository.productIsActive(id)) {
-                throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mặt hàng muốn xóa vẫn đang kinh doanh");
-            }
-            productRepository.deleteById(id);
         });
     }
 }
