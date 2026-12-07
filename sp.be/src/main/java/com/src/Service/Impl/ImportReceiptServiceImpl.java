@@ -2,9 +2,9 @@ package com.src.Service.Impl;
 
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Repository.Impl.ImportReceiptRepository;
+import com.src.Dto.Request.ImportReceipt.GetPagingImportReceiptRequestDto;
 import com.src.Dto.Response.ImportReceipt.GetImportReceiptDetailResponseDto;
 import com.src.Dto.Response.ImportReceipt.GetImportReceiptItemResponseDto;
-import com.src.Dto.Request.ImportReceipt.GetPagingImportReceiptRequestDto;
 import com.src.Dto.Response.ImportReceipt.GetImportReceiptResponseDto;
 import com.src.Entity.ImportReceipt;
 import com.src.Exception.UserFriendlyException;
@@ -141,7 +141,7 @@ public class ImportReceiptServiceImpl extends BaseService implements ImportRecei
             result.setTotalItems((int) importReceiptRepository.countPaging(dto, fromDate, toDate));
             return result;
         });
-
+    }
     //Service tạo phiếu nhập
     @Override
     public CreateImportReceiptResponseDto CreateImportReceipt(CreateImportReceiptRequestDto receiptDto) {
