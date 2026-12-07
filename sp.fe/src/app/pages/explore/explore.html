@@ -1,0 +1,75 @@
+<div class="flex flex-wrap items-start gap-4">
+    <section class="card !mb-0 flex flex-col gap-1 flex-[1_1_230px] max-w-full">
+        @for (c of categories; track c.id) {
+            <button
+                type="button"
+                class="flex items-center gap-3 min-h-[60px] p-2 rounded-xl border text-left cursor-pointer bg-transparent text-color"
+                [ngClass]="c.id === selectedCategoryId ? 'border-primary bg-surface-100 dark:bg-surface-800' : 'border-transparent'"
+                (click)="onSelectCategory(c)"
+            >
+                <span class="flex items-center justify-center w-11 h-11 rounded-xl shrink-0" [ngClass]="tone(c.id)">
+                    <i class="pi pi-tag"></i>
+                </span>
+                <span class="flex-1 font-bold">{{ c.name }}</span>
+                @if (c.productCount != null) {
+                    <span class="text-sm rounded-full px-2.5 py-0.5 bg-surface-100 dark:bg-surface-800">{{ c.productCount }}</span>
+                }
+            </button>
+        } @empty {
+            <span class="p-2 text-muted-color">Chưa có danh mục nào</span>
+        }
+    </section>
+
+    <section class="flex flex-col gap-4 flex-[999_1_460px] min-w-0">
+        <div class="card !mb-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <p-iconfield>
+                        <p-inputicon class="pi pi-search" />
+                        <input pInputText type="text" placeholder="Tìm theo mã, tên mặt hàng" [(ngModel)]="keyword" (keyup.enter)="onSearch()" />
+                    </p-iconfield>
+                    <p-button label="Tìm kiếm" icon="pi pi-search" (onClick)="onSearch()" />
+                </div>
+                <p-button label="Thêm mặt hàng" icon="pi pi-plus" (onClick)="onAdd()" />
+            </div>
+            @if (selectedCategory) {
+                <div class="text-muted-color">
+                    <strong class="text-color">{{ selectedCategory.name }}</strong> · {{ totalRecords }} mặt hàng · {{ selectedCategory.description }}
+                </div>
+            }
+        </div>
+
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
+            @for (p of products; track p.id) {
+                <button type="button" class="card !mb-0 !p-3 flex flex-col gap-2 text-left cursor-pointer hover:shadow-md transition-shadow text-color" (click)="onViewDetail(p)">
+                    <span class="flex items-center justify-center h-[150px] rounded-xl overflow-hidden" [ngClass]="tone(p.categoryId)">
+                        @if (p.thumbnailUrl) {
+                            <img [src]="p.thumbnailUrl" [alt]="p.name" class="w-full h-full object-cover" />
+                        } @else {
+                            <i class="pi pi-box text-6xl"></i>
+                        }
+                    </span>
+                    <span class="text-xs text-muted-color">{{ p.code }}</span>
+                    <span class="font-bold min-h-[38px]">{{ p.name }}</span>
+                    <span class="flex items-center justify-between">
+                        <strong class="text-lg text-primary">{{ formatPrice(p.price) }}</strong>
+                        <span class="text-xs text-muted-color">/{{ p.unit }}</span>
+                    </span>
+                    <span class="self-start text-xs font-bold rounded-md px-2 py-0.5" [ngClass]="stockTagClass(p.stockQuantity)">{{ p.stockText }}</span>
+                </button>
+            }
+        </div>
+
+        @if (!loading && products.length === 0) {
+            <div class="card !mb-0 py-12 text-center text-muted-color">Không có mặt hàng phù hợp. Đổi từ khoá hoặc thêm mặt hàng mới.</div>
+        }
+
+        @if (hasMore) {
+            <div class="flex justify-center">
+                <p-button label="Xem thêm" icon="pi pi-angle-down" severity="secondary" [outlined]="true" [loading]="loading" (onClick)="onLoadMore()" />
+            </div>
+        }
+    </section>
+</div>
+
+<app-product-dialogs [categories]="categories" (changed)="onProductChanged()" />
