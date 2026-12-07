@@ -21,28 +21,6 @@ public class StockAdjustmentRepository extends BaseRepository<StockAdjustment> {
     public StockAdjustmentRepository(SpDbContext db) {
         super(db, StockAdjustment.class);
     }
-
-    public List<StockAdjustment> findPaging(GetPagingStockAdjustmentRequestDto dto) {
-        TypedQuery<StockAdjustment> query = db.entityManager()
-                .createQuery(
-                        "SELECT sa FROM StockAdjustment sa"
-                                + " JOIN FETCH sa.product p"
-                                + " JOIN FETCH sa.createdBy u"
-                                + PAGING_WHERE
-                                + " ORDER BY sa.id DESC",
-                        StockAdjustment.class
-                )
-                .setParameter("productId", dto.getProductId());
-
-        return PagingExtension.paging(query, dto).getResultList();
-    }
-
-    public long countPaging(GetPagingStockAdjustmentRequestDto dto) {
-        return db.entityManager()
-                .createQuery("SELECT COUNT(sa) FROM StockAdjustment sa" + PAGING_WHERE, Long.class)
-                .setParameter("productId", dto.getProductId())
-                .getSingleResult();
-    }
     // Lấy lịch sử điều chỉnh tồn có lọc + phân trang, JOIN FETCH product và createdBy để tránh N+1 query
     public List<StockAdjustment> findPaging(GetPagingStockAdjustmentRequestDto dto) {
         String keyword = dto.getKeyword() == null ? null : "%" + dto.getKeyword().toLowerCase() + "%";
