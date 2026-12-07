@@ -1,0 +1,57 @@
+<p-dialog header="Sửa mặt hàng" [(visible)]="dialogVisible" [modal]="true" [style]="{ width: '640px' }" [breakpoints]="{ '700px': '95vw' }">
+    <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1">
+                <label>Mã mặt hàng</label>
+                <input pInputText [value]="code" disabled />
+            </div>
+            <div class="flex flex-col gap-1">
+                <label>Tên mặt hàng *</label>
+                <input pInputText formControlName="name" />
+                @if (getError('name'); as error) {
+                    <small class="text-red-500">{{ error }}</small>
+                }
+            </div>
+            <div class="flex flex-col gap-1">
+                <label>Danh mục *</label>
+                <p-select formControlName="categoryId" [options]="categories" optionLabel="name" optionValue="id" placeholder="Chọn danh mục" appendTo="body" />
+                @if (getError('categoryId'); as error) {
+                    <small class="text-red-500">{{ error }}</small>
+                }
+            </div>
+            <div class="flex flex-col gap-1">
+                <label>Giá bán (VND) *</label>
+                <p-inputnumber formControlName="price" locale="vi-VN" [maxFractionDigits]="2" />
+                @if (getError('price'); as error) {
+                    <small class="text-red-500">{{ error }}</small>
+                }
+            </div>
+            <div class="flex flex-col gap-1">
+                <label>Đơn vị tính *</label>
+                <input pInputText formControlName="unit" placeholder="hộp, chai, gói" />
+                @if (getError('unit'); as error) {
+                    <small class="text-red-500">{{ error }}</small>
+                }
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <p-checkbox inputId="active" formControlName="active" [binary]="true" />
+            <label for="active">Đang kinh doanh</label>
+        </div>
+
+        <app-image-picker [draft]="images" [existingCount]="existingImages.length">
+            @for (image of existingImages; track image.id) {
+                <div class="flex flex-col gap-1">
+                    <img [src]="image.url" alt="Ảnh mặt hàng" class="w-full h-24 object-cover rounded-lg" />
+                    <p-button type="button" label="Xóa ảnh" severity="danger" [outlined]="true" size="small" styleClass="w-full" (onClick)="removeExistingImage(image)" />
+                </div>
+            }
+        </app-image-picker>
+
+        <div class="flex justify-end gap-2">
+            <p-button type="button" label="Thoát" severity="secondary" [outlined]="true" (onClick)="dialogVisible = false" />
+            <p-button type="submit" label="Lưu" [loading]="loading" [disabled]="images.reading() > 0" />
+        </div>
+    </form>
+</p-dialog>
