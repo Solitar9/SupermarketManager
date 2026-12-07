@@ -5,20 +5,21 @@ import com.src.Controller.Base.BaseController;
 import com.src.Controller.CategoryController;
 import com.src.Controller.Filter.AuthFilter;
 import com.src.Controller.Filter.CorsFilter;
+import com.src.Controller.ImportReceiptController;
 import com.src.Controller.ProductController;
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Persistence.Seeder.UserSeeder;
-import com.src.DbContext.Repository.Impl.CategoryRepository;
-import com.src.DbContext.Repository.Impl.ProductImageRepository;
-import com.src.DbContext.Repository.Impl.ProductRepository;
-import com.src.DbContext.Repository.Impl.UserRepository;
+import com.src.DbContext.Repository.Impl.*;
+import com.src.Entity.ImportReceiptItem;
 import com.src.External.Storage.Impl.MinioStorageService;
 import com.src.External.Storage.Interface.StorageService;
 import com.src.Service.Impl.AuthServiceImpl;
 import com.src.Service.Impl.CategoryServiceImpl;
+import com.src.Service.Impl.ImportReceiptServiceImpl;
 import com.src.Service.Impl.ProductServiceImpl;
 import com.src.Service.Interface.AuthService;
 import com.src.Service.Interface.CategoryService;
+import com.src.Service.Interface.ImportReceiptService;
 import com.src.Service.Interface.ProductService;
 import com.src.Shared.Config.AppConfig;
 import com.src.Shared.Config.LoggerConfig;
@@ -60,6 +61,10 @@ public class Main {
         CategoryRepository categoryRepository = new CategoryRepository((db));
         ProductRepository productRepository = new ProductRepository(db);
         ProductImageRepository productImageRepository = new ProductImageRepository(db);
+        ImportReceiptItemRepository importReceiptItemRepository = new ImportReceiptItemRepository(db);
+        OrderItemRepository orderItemRepository = new OrderItemRepository(db);
+        StockAdjustmentRepository stockAdjustmentRepository = new StockAdjustmentRepository(db);
+        ImportReceiptRepository importReceiptRepository = new ImportReceiptRepository(db);
         //endregion
 
         //region Seeder
@@ -84,7 +89,8 @@ public class Main {
         // Xử lý nghiệp vụ
         AuthService authService = new AuthServiceImpl(db, userRepository, jwtProvider);
         CategoryService categoryService = new CategoryServiceImpl(db,categoryRepository );
-        ProductService productService = new ProductServiceImpl(db, productRepository, productImageRepository, categoryRepository, storageService);
+        ProductService productService = new ProductServiceImpl(db, productRepository, productImageRepository, categoryRepository, storageService, importReceiptItemRepository, orderItemRepository, stockAdjustmentRepository);
+        ImportReceiptService importReceiptService = new ImportReceiptServiceImpl(db, importReceiptRepository, importReceiptItemRepository, productRepository);
         //endregion
 
         //region Controller
@@ -92,7 +98,8 @@ public class Main {
         List<BaseController> controllers = List.of(
                 new AuthController(authService, authFilter),
                 new CategoryController(categoryService,authFilter),
-                new ProductController(productService, authFilter));
+                new ProductController(productService, authFilter),
+                new ImportReceiptController(importReceiptService, authFilter));
         //endregion
 
         //region HTTP server

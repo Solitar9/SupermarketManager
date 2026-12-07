@@ -7,13 +7,11 @@ import { SharedImports } from '@/shared/import.shared';
 import { ICustomEmit, IColumn } from '@/shared/models/data-table.models';
 import { Component, inject, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { MenuItem } from 'primeng/api';
-import { Breadcrumb } from 'primeng/breadcrumb';
 import { TblAction } from './tbl-action';
 
 @Component({
     selector: 'app-category',
-    imports: [...SharedImports, DataTable, Breadcrumb],
+    imports: [...SharedImports, DataTable],
     templateUrl: './category.html',
     styleUrl: './category.scss'
 })
@@ -21,11 +19,6 @@ export class Category extends BaseComponent {
     private _categoryService = inject(CategoryService);
 
     @ViewChild(DataTable) dataTable?: DataTable;
-
-    // Mục "Trang chủ" của breadcrumb, bấm vào quay về Dashboard
-    breadcrumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/' };
-    // Các mục của breadcrumb: trang hiện tại là Danh mục
-    breadcrumbItems: MenuItem[] = [{ label: 'Danh mục' }];
 
     keyword = '';
     pageNumber = this.START_PAGE_NUMBER;
