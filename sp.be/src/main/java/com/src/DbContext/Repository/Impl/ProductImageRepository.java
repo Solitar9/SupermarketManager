@@ -23,7 +23,7 @@ public class ProductImageRepository extends BaseRepository<ProductImage> {
                 .getResultList();
     }
 
-    // Đã thêm: xoá 1 dòng ảnh (file trên kho do service xoá)
+    // Xoá 1 dòng ảnh (file trên kho do service xoá)
     public void delete(ProductImage image) {
         db.entityManager().remove(image);
     }

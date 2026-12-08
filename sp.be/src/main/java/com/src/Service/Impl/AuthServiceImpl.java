@@ -5,8 +5,8 @@ import com.src.DbContext.Repository.Impl.UserRepository;
 import com.src.Dto.Request.Auth.ChangePasswordRequest;
 import com.src.Dto.Request.Auth.LoginRequest;
 import com.src.Dto.Request.Auth.UpdateProfileRequest;
-import com.src.Dto.Response.LoginResponse;
-import com.src.Dto.Response.UserResponse;
+import com.src.Dto.Response.Auth.LoginResponse;
+import com.src.Dto.Response.Auth.UserResponse;
 import com.src.Entity.User;
 import com.src.Exception.UserFriendlyException;
 import com.src.Service.Base.BaseService;
@@ -38,7 +38,7 @@ public class AuthServiceImpl extends BaseService implements AuthService {
         logger.info("login, username=" + (request == null ? null : request.getUsername()));
 
         if (request == null || isBlank(request.getUsername()) || isBlank(request.getPassword())) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Vui lòng nhập tên đăng nhập và mật khẩu");
+            throw new UserFriendlyException(ErrorCodes.LOGIN_FIELDS_REQUIRED);
         }
         User user = db.inTransaction(() -> userRepository.findByUsername(request.getUsername().trim()))
                 .orElse(null);
@@ -71,13 +71,12 @@ public class AuthServiceImpl extends BaseService implements AuthService {
                 + ", fullName=" + (request == null ? null : request.getFullName()));
 
         if (request == null || isBlank(request.getUsername()) || isBlank(request.getFullName())) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Vui lòng nhập tên đăng nhập và họ tên");
+            throw new UserFriendlyException(ErrorCodes.PROFILE_FIELDS_REQUIRED);
         }
         String username = request.getUsername().trim();
         String fullName = request.getFullName().trim();
         if (username.length() > MAX_USERNAME_LENGTH || fullName.length() > MAX_FULL_NAME_LENGTH) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST,
-                    "Tên đăng nhập tối đa " + MAX_USERNAME_LENGTH + " ký tự, họ tên tối đa " + MAX_FULL_NAME_LENGTH + " ký tự");
+            throw new UserFriendlyException(ErrorCodes.PROFILE_FIELDS_TOO_LONG);
         }
 
         User user = db.inTransaction(() -> {
@@ -104,11 +103,10 @@ public class AuthServiceImpl extends BaseService implements AuthService {
         logger.info("changePassword, userId=" + userId);
 
         if (request == null || isBlank(request.getCurrentPassword()) || isBlank(request.getNewPassword())) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Vui lòng nhập mật khẩu hiện tại và mật khẩu mới");
+            throw new UserFriendlyException(ErrorCodes.PASSWORD_FIELDS_REQUIRED);
         }
         if (request.getNewPassword().length() < MIN_PASSWORD_LENGTH) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST,
-                    "Mật khẩu mới phải có ít nhất " + MIN_PASSWORD_LENGTH + " ký tự");
+            throw new UserFriendlyException(ErrorCodes.PASSWORD_TOO_SHORT);
         }
 
         db.runInTransaction(() -> {
@@ -116,7 +114,7 @@ public class AuthServiceImpl extends BaseService implements AuthService {
                     .filter(User::isActive)
                     .orElseThrow(() -> new UserFriendlyException(ErrorCodes.UNAUTHORIZED));
             if (!PasswordHasher.verify(request.getCurrentPassword(), user.getPasswordHash())) {
-                throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mật khẩu hiện tại không đúng");
+                throw new UserFriendlyException(ErrorCodes.WRONG_CURRENT_PASSWORD);
             }
             user.setPasswordHash(PasswordHasher.hash(request.getNewPassword()));
             userRepository.save(user);

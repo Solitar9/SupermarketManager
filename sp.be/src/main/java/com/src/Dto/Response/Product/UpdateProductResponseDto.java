@@ -6,7 +6,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public class UpdateProductResponseDto {
-    // Đã thêm: id và danh sách ảnh sau khi sửa
+    private List<String> tags;
+    // Id và danh sách ảnh sau khi sửa
     private Long id;
     private List<ProductImageResponseDto> images;
     private String name;
@@ -15,7 +16,6 @@ public class UpdateProductResponseDto {
     private Long categoryId;
     private boolean active;
 
-    // Đã thêm: getter, setter cho id và images
     public Long getId() {
         return id;
     }
@@ -63,5 +63,13 @@ public class UpdateProductResponseDto {
     }
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
     }
 }

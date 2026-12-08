@@ -1,9 +1,12 @@
 package com.src.Dto.Response.Product;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.math.BigDecimal;
 
 // Thông tin mặt hàng trả về ở danh sách (kèm tên danh mục, tồn kho và ảnh đại diện)
 public class GetProductResponseDto {
+    private List<String> tags;
 
     private Long id;
     private String code;
@@ -15,6 +18,8 @@ public class GetProductResponseDto {
     private int stockQuantity;
     private boolean active;
     private String thumbnailObjectKey;
+    // Link xem ảnh đại diện, null khi mặt hàng chưa có ảnh
+    private String thumbnailUrl;
 
     public Long getId() {
         return id;
@@ -94,5 +99,53 @@ public class GetProductResponseDto {
 
     public void setThumbnailObjectKey(String thumbnailObjectKey) {
         this.thumbnailObjectKey = thumbnailObjectKey;
+    }
+
+    public String getThumbnailUrl() {
+        return thumbnailUrl;
+    }
+
+    public void setThumbnailUrl(String thumbnailUrl) {
+        this.thumbnailUrl = thumbnailUrl;
+    }
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
+    }
+
+    private int discountPercent;
+
+    public int getDiscountPercent() {
+        return discountPercent;
+    }
+
+    public void setDiscountPercent(int discountPercent) {
+        this.discountPercent = discountPercent;
+    }
+
+    // Giá bán sau khi trừ giảm giá
+    private BigDecimal salePrice;
+
+    public BigDecimal getSalePrice() {
+        return salePrice;
+    }
+
+    public void setSalePrice(BigDecimal salePrice) {
+        this.salePrice = salePrice;
+    }
+
+    // Hạn gần nhất trong các lô còn hàng, null nếu không có hạn
+    private LocalDate nearestExpiry;
+
+    public LocalDate getNearestExpiry() {
+        return nearestExpiry;
+    }
+
+    public void setNearestExpiry(LocalDate nearestExpiry) {
+        this.nearestExpiry = nearestExpiry;
     }
 }

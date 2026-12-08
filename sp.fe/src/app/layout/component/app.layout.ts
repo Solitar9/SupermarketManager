@@ -4,7 +4,6 @@ import { RouterModule } from '@angular/router';
 import { AppTopbar } from './app.topbar';
 import { AppSidebar } from './app.sidebar';
 import { AppFooter } from './app.footer';
-import { AppPageHeader } from './app.pageheader';
 import { LayoutService } from '@/layout/service/layout.service';
 import { Toast } from 'primeng/toast';
 import { ConfirmDialog } from 'primeng/confirmdialog';
@@ -12,13 +11,12 @@ import { ConfirmDialog } from 'primeng/confirmdialog';
 @Component({
     selector: 'app-layout',
     standalone: true,
-    imports: [CommonModule, AppTopbar, AppSidebar, RouterModule, AppFooter, AppPageHeader, Toast, ConfirmDialog],
+    imports: [CommonModule, AppTopbar, AppSidebar, RouterModule, AppFooter, Toast, ConfirmDialog],
     template: `<div class="layout-wrapper" [ngClass]="containerClass()">
         <app-topbar></app-topbar>
         <app-sidebar></app-sidebar>
         <div class="layout-main-container">
             <div class="layout-main">
-                <app-page-header />
                 <router-outlet></router-outlet>
                 <p-toast></p-toast>
                 <p-confirmdialog />

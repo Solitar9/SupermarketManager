@@ -1,44 +1,75 @@
 <div class="card">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div class="flex items-center gap-2">
-            <p-iconfield>
-                <p-inputicon class="pi pi-search" />
-                <input pInputText type="text" placeholder="Tìm theo tên danh mục" [(ngModel)]="keyword" (keyup.enter)="onSearch()" />
-            </p-iconfield>
-            <p-button label="Tìm kiếm" icon="pi pi-search" (onClick)="onSearch()" />
-        </div>
-        <p-button label="Thêm mới" icon="pi pi-plus" (onClick)="onAdd()" />
+    <div class="flex flex-row justify-between items-center mb-4">
+        <div class="font-semibold text-xl uppercase">Quản lý danh mục</div>
     </div>
-    <p-dialog [header]="formTitle" [(visible)]="formVisible" [modal]="true" [draggable]="false" [style]="{ width: '32rem' }">
-        <form [formGroup]="form" (ngSubmit)="onSave()" class="flex flex-col gap-4">
-            <div class="flex flex-col gap-2">
-                <label for="name" class="font-medium">Tên danh mục <span class="text-red-500">*</span></label>
-                <input pInputText id="name" type="text" formControlName="name" class="w-full" />
-                @if (getError('name')) {
-                    <p-message severity="error" size="small" variant="simple">{{ getError('name') }}</p-message>
-                }
-            </div>
 
-            <div class="flex flex-col gap-2">
-                <label for="description" class="font-medium">Mô tả</label>
-                <textarea pTextarea id="description" formControlName="description" rows="4" class="w-full"></textarea>
-            </div>
+    <app-breadcrumb [home]="home" [items]="breadcrumbs" />
 
-            <div class="flex justify-end gap-2">
-                <p-button type="button" label="Thoát" severity="secondary" [outlined]="true" (onClick)="formVisible = false" />
-                <p-button type="submit" label="Lưu" icon="pi pi-check" [loading]="loading" />
-            </div>
-        </form>
-    </p-dialog>
+    <form (ngSubmit)="onSearch()">
+        <div class="flex flex-wrap justify-between items-center gap-2 mt-4">
+            <p-iconfield class="flex-1">
+                <p-inputicon class="pi pi-search" />
+                <input pInputText type="text" name="keyword" placeholder="Tìm theo tên danh mục" class="w-full max-w-150" [(ngModel)]="keyword" />
+            </p-iconfield>
 
-    <app-data-table
-        [columns]="columns"
-        [data]="categories"
-        [pageSize]="MAX_PAGE_SIZE"
-        [pageNumber]="pageNumber"
-        [total]="totalRecords"
-        [loading]="loading"
-        (onPageChanged)="onPageChanged($event)"
-        (onCustomComp)="onCustomComp($event)"
-    />
+            <div class="flex flex-row items-center space-x-2">
+                <p-button label="Tìm kiếm" type="submit" styleClass="w-32" />
+                <p-button label="Thêm mới" type="button" styleClass="w-32" (onClick)="onAdd()" />
+            </div>
+        </div>
+    </form>
+
+    <div class="mt-4">
+        <app-data-table
+            tableKey="category"
+            [columns]="columns"
+            [data]="categories"
+            [pageSize]="MAX_PAGE_SIZE"
+            [pageNumber]="pageNumber"
+            [total]="totalRecords"
+            [loading]="loading"
+            (onPageChanged)="onPageChanged($event)"
+            (onCustomComp)="onCustomComp($event)"
+            (onError)="messageWarning($event)"
+        />
+    </div>
 </div>
+
+<p-dialog [header]="formTitle" [(visible)]="formVisible" [modal]="true" [draggable]="false" [style]="{ width: '32rem' }">
+    <form [formGroup]="form" (ngSubmit)="onSave()" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+            <label for="name" class="font-medium">Tên danh mục <span class="text-red-500">*</span></label>
+            <input pInputText id="name" type="text" formControlName="name" class="w-full" />
+            @if (getError('name')) {
+                <p-message severity="error" size="small" variant="simple">{{ getError('name') }}</p-message>
+            }
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <label for="description" class="font-medium">Mô tả</label>
+            <textarea pTextarea id="description" formControlName="description" rows="4" class="w-full"></textarea>
+            @if (getError('description')) {
+                <p-message severity="error" size="small" variant="simple">{{ getError('description') }}</p-message>
+            }
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <label for="image" class="font-medium">Ảnh danh mục</label>
+            <div class="flex items-center gap-3">
+                <div class="flex items-center justify-center w-20 h-20 rounded-lg overflow-hidden border border-surface bg-white">
+                    @if (imagePreview) {
+                        <img [src]="imagePreview" alt="Ảnh danh mục" class="w-full h-full object-contain" />
+                    } @else {
+                        <i class="pi pi-image text-surface-400"></i>
+                    }
+                </div>
+                <input id="image" type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)" />
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-2">
+            <p-button type="button" label="Hủy" icon="pi pi-times" severity="secondary" [outlined]="true" (onClick)="formVisible = false" />
+            <p-button type="submit" label="Lưu" icon="pi pi-save" [loading]="loading" />
+        </div>
+    </form>
+</p-dialog>

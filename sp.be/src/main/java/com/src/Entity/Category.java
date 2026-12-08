@@ -14,8 +14,20 @@ public class Category extends BaseEntity { //Class này kế thừa BaseEntity
     @Column(nullable = false, unique = true, length = 100)
     private String name; //tên danh mục hàng
 
-    @Column(length = 1000)
+    @Column(length = 255)
     private String description; //mô tả cho danh mục
+
+    // Key ảnh đại diện trên MinIO, chưa có ảnh thì null
+    @Column(length = 500)
+    private String imageKey;
+
+    public String getImageKey() {
+        return imageKey;
+    }
+
+    public void setImageKey(String imageKey) {
+        this.imageKey = imageKey;
+    }
 
     public String getName(){ //lấy tên danh mục
         return name;

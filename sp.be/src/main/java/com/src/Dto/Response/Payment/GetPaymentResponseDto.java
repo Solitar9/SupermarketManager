@@ -3,21 +3,16 @@ package com.src.Dto.Response.Payment;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-// DTO đại diện cho một lần thanh toán thuộc đơn hàng (sales.payments)
+// Một lần thanh toán
 public class GetPaymentResponseDto {
-    private Long id; // ID bản ghi thanh toán
-    private Long orderId; // ID đơn hàng liên kết (sales.orders)
-    private String method; // Phương thức thanh toán (ví dụ: CASH, BANK_TRANSFER, QR...)
-    private String status; // Trạng thái thanh toán (ví dụ: PENDING, PAID, FAILED, CANCELLED...)
-    private BigDecimal amount; // Số tiền thanh toán
-    private String providerOrderCode; // Mã đơn phía cổng thanh toán (unique)
-    private String checkoutUrl; // Đường dẫn trang thanh toán cổng thanh toán
-    private String qrCode; // Dữ liệu hoặc chuỗi mã QR thanh toán
-    private LocalDateTime requestedAt; // Thời điểm khởi tạo yêu cầu thanh toán
-    private LocalDateTime expiredAt; // Thời điểm hết hạn phiên thanh toán
-    private LocalDateTime paidAt; // Thời điểm thanh toán thành công
-    private LocalDateTime createdAt; // Thời điểm tạo bản ghi
-    private LocalDateTime updatedAt; // Thời điểm cập nhật gần nhất
+    private Long id;
+    private String method;
+    private String status;
+    private BigDecimal amount;
+    private BigDecimal receivedAmount;
+    private BigDecimal changeAmount;
+    private LocalDateTime paidAt;
+    private LocalDateTime createdAt;
 
     public Long getId() {
         return id;
@@ -25,14 +20,6 @@ public class GetPaymentResponseDto {
 
     public void setId(Long id) {
         this.id = id;
-    }
-
-    public Long getOrderId() {
-        return orderId;
-    }
-
-    public void setOrderId(Long orderId) {
-        this.orderId = orderId;
     }
 
     public String getMethod() {
@@ -59,44 +46,20 @@ public class GetPaymentResponseDto {
         this.amount = amount;
     }
 
-    public String getProviderOrderCode() {
-        return providerOrderCode;
+    public BigDecimal getReceivedAmount() {
+        return receivedAmount;
     }
 
-    public void setProviderOrderCode(String providerOrderCode) {
-        this.providerOrderCode = providerOrderCode;
+    public void setReceivedAmount(BigDecimal receivedAmount) {
+        this.receivedAmount = receivedAmount;
     }
 
-    public String getCheckoutUrl() {
-        return checkoutUrl;
+    public BigDecimal getChangeAmount() {
+        return changeAmount;
     }
 
-    public void setCheckoutUrl(String checkoutUrl) {
-        this.checkoutUrl = checkoutUrl;
-    }
-
-    public String getQrCode() {
-        return qrCode;
-    }
-
-    public void setQrCode(String qrCode) {
-        this.qrCode = qrCode;
-    }
-
-    public LocalDateTime getRequestedAt() {
-        return requestedAt;
-    }
-
-    public void setRequestedAt(LocalDateTime requestedAt) {
-        this.requestedAt = requestedAt;
-    }
-
-    public LocalDateTime getExpiredAt() {
-        return expiredAt;
-    }
-
-    public void setExpiredAt(LocalDateTime expiredAt) {
-        this.expiredAt = expiredAt;
+    public void setChangeAmount(BigDecimal changeAmount) {
+        this.changeAmount = changeAmount;
     }
 
     public LocalDateTime getPaidAt() {
@@ -115,11 +78,36 @@ public class GetPaymentResponseDto {
         this.createdAt = createdAt;
     }
 
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
+    // Link ảnh QR (chuyển khoản)
+    private String qrCode;
+
+    public String getQrCode() {
+        return qrCode;
     }
 
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
+    public void setQrCode(String qrCode) {
+        this.qrCode = qrCode;
+    }
+
+    // Nội dung chuyển khoản
+    private String transferContent;
+
+    public String getTransferContent() {
+        return transferContent;
+    }
+
+    public void setTransferContent(String transferContent) {
+        this.transferContent = transferContent;
+    }
+
+    // Hạn thanh toán
+    private LocalDateTime expiredAt;
+
+    public LocalDateTime getExpiredAt() {
+        return expiredAt;
+    }
+
+    public void setExpiredAt(LocalDateTime expiredAt) {
+        this.expiredAt = expiredAt;
     }
 }

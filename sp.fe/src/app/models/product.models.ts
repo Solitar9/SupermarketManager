@@ -11,7 +11,11 @@ export type Product = {
     stockQuantity: number;
     active: boolean;
     thumbnailObjectKey: string | null;
-    thumbnailUrl?: string | null; // chỉ có khi backend bổ sung link ảnh đại diện
+    thumbnailUrl?: string | null; // null khi mặt hàng chưa có ảnh
+    tags: string[];
+    discountPercent: number;
+    salePrice: number; // giá sau giảm
+    nearestExpiry?: string | null; // hạn gần nhất của hàng đang tồn, chỉ có ở danh sách
 };
 
 export type ProductImage = {
@@ -26,7 +30,7 @@ export type ProductDetail = Omit<Product, 'categoryName' | 'thumbnailObjectKey' 
 };
 
 // Response của POST (UpdateProductResponseDto của PUT không có code)
-export type CreateProductResponse = Pick<ProductDetail, 'id' | 'code' | 'name' | 'categoryId' | 'price' | 'unit' | 'images'>;
+export type CreateProductResponse = Pick<ProductDetail, 'id' | 'code' | 'name' | 'categoryId' | 'price' | 'unit' | 'images' | 'tags'>;
 
 export type UpdateProductResponse = Omit<CreateProductResponse, 'code'> & {
     active: boolean;
@@ -45,6 +49,7 @@ export type CreateProductRequest = {
     price: number;
     unit: string;
     images: ImageRequest[];
+    tags: string[];
 };
 
 export type UpdateProductRequest = Omit<CreateProductRequest, 'code'> & {
@@ -55,6 +60,7 @@ export type UpdateProductRequest = Omit<CreateProductRequest, 'code'> & {
 export type ProductPagingRequest = IBaseRequestPaging & {
     categoryId?: number | null;
     active?: boolean | null;
+    tag?: string | null;
 };
 
 // Một ảnh đang hiển thị trong form: ảnh cũ có id (payload null), ảnh mới có payload để gửi lên BE (id null)
@@ -71,6 +77,7 @@ export type ProductFormValue = {
     categoryId: number;
     price: number;
     unit: string;
+    tags: string[];
     active: boolean;
 };
 
@@ -79,6 +86,7 @@ export type ProductRow = Product & {
     priceText: string;
     stockText: string;
     statusText: string;
+    tagText: string;
 };
 
 // Loại thay đổi mà component form/chi tiết báo lên trang: đã lưu hoặc đã xoá

@@ -1,5 +1,6 @@
 package com.src.Service.Interface;
 
+import com.src.Dto.Request.Product.UpdateProductDiscountRequestDto;
 import com.src.Dto.Response.Product.ProductImageResponseDto;
 import java.util.List;
 
@@ -25,10 +26,12 @@ public interface ProductService {
 
     public void deleteProduct(Long id);
 
-    // Đã thêm: lấy danh sách ảnh của mặt hàng kèm link xem
+    // Lấy danh sách ảnh của mặt hàng kèm link xem
     List<ProductImageResponseDto> findImages(Long productId);
 
-    // Đã thêm: lấy 1 ảnh theo id, ảnh phải thuộc đúng mặt hàng
+    // Lấy 1 ảnh theo id, ảnh phải thuộc đúng mặt hàng
     ProductImageResponseDto findImage(Long productId, Long imageId);
 
+    // Đặt phần trăm giảm giá của mặt hàng
+    GetProductDetailResponseDto updateDiscount(Long id, UpdateProductDiscountRequestDto dto);
 }

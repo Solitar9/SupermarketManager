@@ -1,0 +1,77 @@
+<div class="card">
+    <div class="font-semibold text-xl uppercase mb-4">Báo cáo thống kê</div>
+    <app-breadcrumb [home]="home" [items]="breadcrumbs" />
+
+    <div class="flex flex-wrap items-center gap-2 mt-4">
+        @for (item of PRESETS; track item) {
+            <p-button [label]="item" size="small" severity="secondary" [outlined]="preset !== item" (onClick)="applyPreset(item)" />
+        }
+    </div>
+    <div class="flex flex-wrap items-center gap-2 mt-3">
+        <p-datepicker [(ngModel)]="fromDate" dateFormat="dd/mm/yy" placeholder="Từ ngày" appendTo="body" (onSelect)="preset = ''" />
+        <p-datepicker [(ngModel)]="toDate" dateFormat="dd/mm/yy" placeholder="Đến ngày" appendTo="body" (onSelect)="preset = ''" />
+        <p-button label="Xem" styleClass="w-28" [loading]="loading" (onClick)="load()" />
+        <p-button label="Xuất Excel" icon="pi pi-file-excel" severity="success" class="ml-auto" [disabled]="!report" [loading]="exporting" (onClick)="onExport()" />
+    </div>
+
+    @if (report) {
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 my-4">
+            @for (item of tiles; track item.label) {
+                <div class="border border-surface rounded-xl p-3">
+                    <div class="text-muted-color text-sm">{{ item.label }}</div>
+                    <div class="text-xl font-semibold mt-1">{{ item.value }}</div>
+                </div>
+            }
+        </div>
+
+        <p-tabs value="days" [scrollable]="true">
+            <p-tablist>
+                @for (sheet of SHEETS; track sheet.key) {
+                    <p-tab [value]="sheet.key">{{ sheet.label }}</p-tab>
+                }
+            </p-tablist>
+            <p-tabpanels>
+                @for (sheet of SHEETS; track sheet.key) {
+                    <p-tabpanel [value]="sheet.key">
+                        @let data = rows(sheet);
+                        <p-table [value]="data" [showGridlines]="true" [stripedRows]="true" [paginator]="data.length > 20" [rows]="20" responsiveLayout="scroll">
+                            <ng-template #header>
+                                <tr>
+                                    @for (column of sheet.columns; track column.field) {
+                                        <th [pSortableColumn]="column.field" [ngClass]="isRight(column) ? 'text-right!' : ''">{{ column.header }} <p-sortIcon [field]="column.field" /></th>
+                                    }
+                                </tr>
+                            </ng-template>
+                            <ng-template #body let-row>
+                                <tr>
+                                    @for (column of sheet.columns; track column.field) {
+                                        <td [ngClass]="isRight(column) ? 'text-right!' : ''">{{ cell(row, column) }}</td>
+                                    }
+                                </tr>
+                            </ng-template>
+                            <ng-template #footer>
+                                @if (data.length > 0) {
+                                    <tr>
+                                        @for (column of sheet.columns; track column.field; let first = $first) {
+                                            <td class="font-bold" [ngClass]="isRight(column) ? 'text-right!' : ''">
+                                                @if (first) {
+                                                    Tổng cộng
+                                                } @else if (column.total) {
+                                                    {{ sum(data, column) }}
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </ng-template>
+                            <ng-template #emptymessage>
+                                <tr><td [attr.colspan]="sheet.columns.length">Không có dữ liệu trong khoảng này</td></tr>
+                            </ng-template>
+                        </p-table>
+                    </p-tabpanel>
+                }
+            </p-tabpanels>
+        </p-tabs>
+        <small class="block mt-2 text-muted-color">Doanh thu tính theo ngày thu tiền. Lãi gộp = doanh thu trừ giá nhập của đúng lô đã bán, chưa trừ điện nước, mặt bằng, hàng hỏng.</small>
+    }
+</div>

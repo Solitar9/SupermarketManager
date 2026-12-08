@@ -28,6 +28,13 @@ public final class AppConfig {
     private AppConfig() {
     }
 
+    // Cấu hình không bắt buộc (vd tính năng chưa bật): thiếu thì trả về chuỗi rỗng
+    public static String getOptional(String key) {
+        String env = System.getenv(key.toUpperCase().replace('.', '_').replace('-', '_'));
+        String value = env != null && !env.isBlank() ? env : PROPS.getProperty(key);
+        return value == null ? "" : value.trim();
+    }
+
     public static String get(String key) {
         String envKey = key.toUpperCase().replace('.', '_').replace('-', '_');
         String env = System.getenv(envKey);

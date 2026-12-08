@@ -1,5 +1,6 @@
 package com.src.Entity;
 
+import java.time.LocalDate;
 import com.src.Entity.Base.BaseEntity;
 import com.src.Shared.Constant.DbSchemas;
 import jakarta.persistence.*;
@@ -76,4 +77,14 @@ public class ImportReceiptItem extends BaseEntity {
         this.importPrice = importPrice;
     }
 
+    //Hạn sử dụng của lô nhập, null là hàng không có hạn
+    private LocalDate expiryDate;
+
+    public LocalDate getExpiryDate() {
+        return expiryDate;
+    }
+
+    public void setExpiryDate(LocalDate expiryDate) {
+        this.expiryDate = expiryDate;
+    }
 }

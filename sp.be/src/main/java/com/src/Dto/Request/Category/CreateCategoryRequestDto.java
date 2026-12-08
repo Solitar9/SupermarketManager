@@ -1,9 +1,20 @@
 package com.src.Dto.Request.Category;
 
+import com.src.Shared.Image.ImageRequestDto;
+
 public class CreateCategoryRequestDto {
 
     private String name;
     private String description;
+    private ImageRequestDto image; // không bắt buộc, khi sửa mà bỏ trống thì giữ ảnh cũ
+
+    public ImageRequestDto getImage() {
+        return image;
+    }
+
+    public void setImage(ImageRequestDto image) {
+        this.image = image;
+    }
 
 
     public String getName(){ //lấy tên danh mục

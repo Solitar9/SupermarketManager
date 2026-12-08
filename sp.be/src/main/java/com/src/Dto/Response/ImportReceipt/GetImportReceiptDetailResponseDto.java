@@ -1,19 +1,20 @@
 package com.src.Dto.Response.ImportReceipt;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.math.BigDecimal;
 import java.util.List;
+import java.time.LocalDateTime;
 
+// Chi tiết phiếu nhập
 public class GetImportReceiptDetailResponseDto {
     private Long id;
     private String code;
     private String supplierName;
     private String note;
     private BigDecimal totalAmount;
-    private Long createdBy;
     private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private Long createdById;
+    private String createdByName;
     private List<GetImportReceiptItemResponseDto> items = new ArrayList<>();
 
     public Long getId() {
@@ -56,14 +57,6 @@ public class GetImportReceiptDetailResponseDto {
         this.totalAmount = totalAmount;
     }
 
-    public Long getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(Long createdBy) {
-        this.createdBy = createdBy;
-    }
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -72,12 +65,20 @@ public class GetImportReceiptDetailResponseDto {
         this.createdAt = createdAt;
     }
 
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
+    public Long getCreatedById() {
+        return createdById;
     }
 
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
+    public void setCreatedById(Long createdById) {
+        this.createdById = createdById;
+    }
+
+    public String getCreatedByName() {
+        return createdByName;
+    }
+
+    public void setCreatedByName(String createdByName) {
+        this.createdByName = createdByName;
     }
 
     public List<GetImportReceiptItemResponseDto> getItems() {

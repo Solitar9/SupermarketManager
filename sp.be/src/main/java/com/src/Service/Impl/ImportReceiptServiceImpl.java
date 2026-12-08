@@ -1,196 +1,167 @@
 package com.src.Service.Impl;
 
 import com.src.DbContext.Persistence.Db.SpDbContext;
+import com.src.DbContext.Repository.Impl.ImportReceiptItemRepository;
 import com.src.DbContext.Repository.Impl.ImportReceiptRepository;
+import com.src.DbContext.Repository.Impl.ProductRepository;
+import com.src.DbContext.Repository.Impl.UserRepository;
+import com.src.Dto.Request.ImportReceipt.CreateImportReceiptItemRequestDto;
+import com.src.Dto.Request.ImportReceipt.CreateImportReceiptRequestDto;
 import com.src.Dto.Request.ImportReceipt.GetPagingImportReceiptRequestDto;
 import com.src.Dto.Response.ImportReceipt.GetImportReceiptDetailResponseDto;
 import com.src.Dto.Response.ImportReceipt.GetImportReceiptItemResponseDto;
 import com.src.Dto.Response.ImportReceipt.GetImportReceiptResponseDto;
-import com.src.Entity.ImportReceipt;
-import com.src.Exception.UserFriendlyException;
-import com.src.Service.Base.BaseService;
-import com.src.Service.Interface.ImportReceiptService;
-import com.src.Shared.HttpRequest.BaseRequest.BaseResponsePagingDto;
-import com.src.Shared.HttpRequest.Error.ErrorCodes;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
-import java.util.List;
-import com.src.DbContext.Repository.Impl.ImportReceiptItemRepository;
-import com.src.DbContext.Repository.Impl.ImportReceiptRepository;
-import com.src.DbContext.Repository.Impl.ProductRepository;
-import com.src.Dto.Request.Import.CreateImportReceiptItemRequestDto;
-import com.src.Dto.Request.Import.CreateImportReceiptRequestDto;
-import com.src.Dto.Response.Import.CreateImportReceiptItemResponseDto;
-import com.src.Dto.Response.Import.CreateImportReceiptResponseDto;
 import com.src.Entity.ImportReceipt;
 import com.src.Entity.ImportReceiptItem;
 import com.src.Entity.Product;
 import com.src.Exception.UserFriendlyException;
 import com.src.Service.Base.BaseService;
 import com.src.Service.Interface.ImportReceiptService;
+import com.src.Service.Interface.StockLotService;
+import com.src.Shared.Constant.AppConstants;
+import com.src.Shared.HttpRequest.BaseRequest.BaseResponsePagingDto;
+import com.src.Shared.HttpRequest.BaseRequest.DateRange;
 import com.src.Shared.HttpRequest.Error.ErrorCodes;
 import java.math.BigDecimal;
-import java.util.List;
-
-import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ImportReceiptServiceImpl extends BaseService implements ImportReceiptService {
     private final ImportReceiptRepository importReceiptRepository;
     private final ImportReceiptItemRepository importReceiptItemRepository;
     private final ProductRepository productRepository;
+    private final UserRepository userRepository;
+    private final StockLotService stockLotService;
 
-    public ImportReceiptServiceImpl(SpDbContext db, ImportReceiptRepository importReceiptRepository, ImportReceiptItemRepository importReceiptItemRepository, ProductRepository productRepository) {
+    public ImportReceiptServiceImpl(SpDbContext db, ImportReceiptRepository importReceiptRepository, ImportReceiptItemRepository importReceiptItemRepository,
+                                    ProductRepository productRepository, UserRepository userRepository, StockLotService stockLotService) {
         super(db);
         this.importReceiptRepository = importReceiptRepository;
         this.importReceiptItemRepository = importReceiptItemRepository;
         this.productRepository = productRepository;
-    }
-     // Chuyển đổi entity ImportReceiptItem sang DTO dòng chi tiết phiếu nhập
-    private GetImportReceiptItemResponseDto toItemResponse(ImportReceiptItem item) {
-        GetImportReceiptItemResponseDto dto = new GetImportReceiptItemResponseDto();
-        dto.setId(item.getId());
-
-        Product product = item.getProduct();
-        if (product != null) {
-            dto.setProductId(product.getId());
-            dto.setProductCode(product.getCode());
-            dto.setProductName(product.getName());
-            dto.setUnit(product.getUnit());
-        }
-
-        int quantity = item.getQuantity();
-        BigDecimal importPrice = item.getImportPrice() != null ? item.getImportPrice() : BigDecimal.ZERO;
-        BigDecimal totalPrice = importPrice.multiply(BigDecimal.valueOf(quantity));
-
-        dto.setQuantity(quantity);
-        dto.setImportPrice(importPrice);
-        dto.setTotalPrice(totalPrice);
-        return dto;
+        this.userRepository = userRepository;
+        this.stockLotService = stockLotService;
     }
 
-    // Lấy chi tiết phiếu nhập kèm danh sách mặt hàng, số lượng, giá nhập và thành tiền
+    // Lọc khoảng ngày -> lấy danh sách và tổng số
+    @Override
+    public BaseResponsePagingDto<GetImportReceiptResponseDto> findPaging(GetPagingImportReceiptRequestDto dto) {
+        logger.info("findPaging, keyword=" + dto.getKeyword() + ", fromDate=" + dto.getFromDate() + ", toDate=" + dto.getToDate());
+        DateRange range = DateRange.parse(dto.getFromDate(), dto.getToDate());
+
+        return db.inTransaction(() -> {
+            BaseResponsePagingDto<GetImportReceiptResponseDto> result = new BaseResponsePagingDto<>();
+            result.setItems(importReceiptRepository.findPaging(dto, range).stream().map(receipt -> {
+                GetImportReceiptResponseDto response = mapper.map(receipt, GetImportReceiptResponseDto.class);
+                if (receipt.getCreatedBy() != null) {
+                    response.setCreatedById(receipt.getCreatedBy().getId());
+                    response.setCreatedByName(receipt.getCreatedBy().getFullName());
+                }
+                return response;
+            }).toList());
+            result.setTotalItems((int) importReceiptRepository.countPaging(dto, range));
+            return result;
+        });
+    }
+
+    // Phiếu + các dòng, thành tiền = số lượng x giá nhập
     @Override
     public GetImportReceiptDetailResponseDto findById(Long id) {
         logger.info("findById, id=" + id);
-
-        // Chặn sớm id không hợp lệ trước khi mở transaction DB
-        if (id == null || id <= 0) {
-            throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy phiếu nhập");
-        }
 
         return db.inTransaction(() -> {
             ImportReceipt receipt = importReceiptRepository.findById(id)
                     .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy phiếu nhập"));
 
-            GetImportReceiptDetailResponseDto dto = mapper.map(receipt, GetImportReceiptDetailResponseDto.class);
+            GetImportReceiptDetailResponseDto response = mapper.map(receipt, GetImportReceiptDetailResponseDto.class);
             if (receipt.getCreatedBy() != null) {
-                dto.setCreatedBy(receipt.getCreatedBy().getId());
+                response.setCreatedById(receipt.getCreatedBy().getId());
+                response.setCreatedByName(receipt.getCreatedBy().getFullName());
             }
-
-            List<GetImportReceiptItemResponseDto> items = importReceiptRepository.findItemsByReceiptId(id).stream()
-                    .map(this::toItemResponse)
-                    .toList();
-            dto.setItems(items);
-
-            // Đảm bảo tổng tiền phiếu luôn có giá trị nếu bản ghi chưa lưu sẵn totalAmount
-            if (dto.getTotalAmount() == null) {
-                BigDecimal calculatedTotal = items.stream()
-                        .map(i -> i.getTotalPrice() != null ? i.getTotalPrice() : BigDecimal.ZERO)
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
-                dto.setTotalAmount(calculatedTotal);
-            }
-
-            return dto;
+            response.setItems(importReceiptRepository.findItemsByReceiptId(id).stream().map(item -> {
+                GetImportReceiptItemResponseDto line = new GetImportReceiptItemResponseDto();
+                line.setId(item.getId());
+                line.setProductId(item.getProduct().getId());
+                line.setProductCode(item.getProduct().getCode());
+                line.setProductName(item.getProduct().getName());
+                line.setUnit(item.getProduct().getUnit());
+                line.setQuantity(item.getQuantity());
+                line.setImportPrice(item.getImportPrice());
+                line.setTotalPrice(item.getImportPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+                line.setExpiryDate(item.getExpiryDate());
+                return line;
+            }).toList());
+            return response;
         });
     }
-     // Lấy danh sách phiếu nhập: kiểm tra khoảng ngày -> truy vấn danh sách + tổng số -> gắn thông tin người tạo
-    @Override
-    public BaseResponsePagingDto<GetImportReceiptResponseDto> findPaging(GetPagingImportReceiptRequestDto dto) {
-        logger.info("findPaging, pageNumber=" + dto.getPageNumber()
-                + ", pageSize=" + dto.getPageSize()
-                + ", keyword=" + dto.getKeyword()
-                + ", fromDate=" + dto.getFromDate()
-                + ", toDate=" + dto.getToDate());
 
-        LocalDateTime fromDate;
-        LocalDateTime toDate;
-        try {
-            fromDate = isBlank(dto.getFromDate()) ? null : LocalDate.parse(dto.getFromDate()).atStartOfDay();
-            toDate = isBlank(dto.getToDate()) ? null : LocalDate.parse(dto.getToDate()).plusDays(1).atStartOfDay();
-        } catch (DateTimeParseException e) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Ngày lọc không đúng định dạng yyyy-MM-dd");
+    // Kiểm tra dữ liệu -> trong 1 transaction: lưu phiếu, từng dòng, thêm lô và cộng tồn kho
+    @Override
+    public GetImportReceiptDetailResponseDto create(Long userId, CreateImportReceiptRequestDto dto) {
+        logger.info("create import receipt, userId=" + userId);
+
+        if (dto == null || isBlank(dto.getSupplierName()) || dto.getSupplierName().trim().length() > 200) {
+            throw new UserFriendlyException(ErrorCodes.IMPORT_SUPPLIER_INVALID);
         }
-        if (fromDate != null && toDate != null && !fromDate.isBefore(toDate)) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Ngày bắt đầu không được lớn hơn ngày kết thúc");
+        if (dto.getNote() != null && dto.getNote().length() > 500) {
+            throw new UserFriendlyException(ErrorCodes.IMPORT_NOTE_TOO_LONG);
         }
+        if (dto.getItems() == null || dto.getItems().isEmpty()) {
+            throw new UserFriendlyException(ErrorCodes.IMPORT_ITEMS_REQUIRED);
+        }
+        Map<Long, LocalDate> expiryDates = new HashMap<>(); // key là productId, đồng thời dùng phát hiện dòng trùng
+        BigDecimal total = BigDecimal.ZERO;
+        for (CreateImportReceiptItemRequestDto item : dto.getItems()) {
+            if (item == null || item.getProductId() == null || item.getQuantity() <= 0
+                    || item.getImportPrice() == null || item.getImportPrice().signum() < 0) {
+                throw new UserFriendlyException(ErrorCodes.IMPORT_ITEM_INVALID);
+            }
+            if (expiryDates.containsKey(item.getProductId())) {
+                throw new UserFriendlyException(ErrorCodes.IMPORT_PRODUCT_DUPLICATED);
+            }
+            try {
+                expiryDates.put(item.getProductId(), isBlank(item.getExpiryDate()) ? null : LocalDate.parse(item.getExpiryDate()));
+            } catch (DateTimeParseException e) {
+                throw new UserFriendlyException(ErrorCodes.DATE_INVALID);
+            }
+            total = total.add(item.getImportPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+        }
+        BigDecimal totalAmount = total;
 
         return db.inTransaction(() -> {
-            List<ImportReceipt> receipts = importReceiptRepository.findPaging(dto, fromDate, toDate);
+            // Mã do hệ thống sinh, vd PN20261207-001
+            String prefix = AppConstants.IMPORT_CODE_PREFIX + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE) + "-";
+            ImportReceipt receipt = new ImportReceipt();
+            receipt.setCode(prefix + String.format("%03d", importReceiptRepository.countByCodePrefix(prefix) + 1));
+            receipt.setSupplierName(dto.getSupplierName().trim());
+            receipt.setNote(isBlank(dto.getNote()) ? null : dto.getNote().trim());
+            receipt.setTotalAmount(totalAmount);
+            receipt.setCreatedBy(userRepository.findById(userId).orElseThrow(() -> new UserFriendlyException(ErrorCodes.UNAUTHORIZED)));
+            importReceiptRepository.save(receipt);
 
-            BaseResponsePagingDto<GetImportReceiptResponseDto> result = new BaseResponsePagingDto<>();
-            result.setItems(receipts.stream().map(r -> {
-                GetImportReceiptResponseDto response = mapper.map(r, GetImportReceiptResponseDto.class);
-                response.setCreatedAt(r.getCreatedAt() == null ? null : r.getCreatedAt().toString());
-                if (r.getCreatedBy() != null) {
-                    response.setCreatedById(r.getCreatedBy().getId());
-                    response.setCreatedByName(r.getCreatedBy().getFullName());
+            // Khoá mặt hàng theo thứ tự id để 2 phiếu cùng lúc không chờ nhau vòng tròn
+            for (CreateImportReceiptItemRequestDto line : dto.getItems().stream().sorted(Comparator.comparing(CreateImportReceiptItemRequestDto::getProductId)).toList()) {
+                Product product = productRepository.findByIdForUpdate(line.getProductId())
+                        .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy mặt hàng"));
+                if (!product.isActive()) {
+                    throw new UserFriendlyException(ErrorCodes.IMPORT_PRODUCT_INACTIVE);
                 }
-                return response;
-            }).toList());
-            result.setTotalItems((int) importReceiptRepository.countPaging(dto, fromDate, toDate));
-            return result;
-        });
-    }
-    //Service tạo phiếu nhập
-    @Override
-    public CreateImportReceiptResponseDto CreateImportReceipt(CreateImportReceiptRequestDto receiptDto) {
-        if(receiptDto.getCode() == null) {
-            throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Mã hóa đơn không được để trống");
-        }
-        if(receiptDto.getSupplierName() == null) {
-            throw new UserFriendlyException(ErrorCodes.NOT_FOUND, "Phải có thông tin nhà cung cấp");
-        }
+                ImportReceiptItem item = new ImportReceiptItem();
+                item.setReceipt(receipt);
+                item.setProduct(product);
+                item.setQuantity(line.getQuantity());
+                item.setImportPrice(line.getImportPrice());
+                item.setExpiryDate(expiryDates.get(line.getProductId()));
+                importReceiptItemRepository.save(item);
 
-        ImportReceipt saved = db.inTransaction(() -> {
-            if(importReceiptRepository.receiptExistedByCode(null ,receiptDto.getCode())) {
-                throw new UserFriendlyException(ErrorCodes.SAME_NAME, "Mã định danh hóa đơn không được trùng");
+                stockLotService.receive(product, line.getQuantity(), line.getImportPrice(), item.getExpiryDate(), item);
+                product.setStockQuantity(product.getStockQuantity() + line.getQuantity());
             }
-            ImportReceipt importReceipt = new ImportReceipt();
-            importReceipt.setCode(receiptDto.getCode());
-            importReceipt.setSupplierName(receiptDto.getSupplierName());
-            importReceipt.setNote(receiptDto.getNote());
-            for(CreateImportReceiptItemRequestDto itemDto : receiptDto.getItems()) {
-                ImportReceiptItem itemSaved = db.inTransaction(() -> {
-                    Product product = productRepository.findById(itemDto.getProductId())
-                            .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy sản phẩm"));
-                    if (importReceiptItemRepository.isProductIdExistInReceipt(product, importReceipt)) {
-                        throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Dòng sản phẩm đã xuất hiện trong hóa đơn này");
-                    }
-                    if (product.isActive() == false) {
-                        throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mặt hàng nhập phải đang kinh doanh");
-                    }
-                    if (itemDto.getQuantity() <= 0) {
-                        throw new UserFriendlyException(ErrorCodes.UNABLE_TO_UNDER_0, "Số lượng nhập phải lớn hơn 0");
-                    }
-                    if (itemDto.getImportPrice().compareTo(BigDecimal.ZERO) <= 0) {
-                        throw new UserFriendlyException(ErrorCodes.UNABLE_TO_UNDER_0, "Giá nhập phải lớn hơn 0");
-                    }
-                    ImportReceiptItem item = new ImportReceiptItem();
-                    item.setProduct(product);
-                    item.setReceipt(importReceipt);
-                    item.setImportPrice(itemDto.getImportPrice());
-                    item.setQuantity(itemDto.getQuantity());
-                    importReceipt.setTotalAmount(importReceipt.getTotalAmount()
-                            .add(itemDto.getImportPrice().multiply(BigDecimal.valueOf(itemDto.getQuantity()))));
-                    importReceiptItemRepository.save(item);
-                    return item;
-                });
-                mapper.map(itemSaved, CreateImportReceiptItemResponseDto.class);
-            }
-            return importReceipt;
+            return findById(receipt.getId());
         });
-        importReceiptRepository.save(saved);
-        return mapper.map(saved, CreateImportReceiptResponseDto.class);
     }
 }

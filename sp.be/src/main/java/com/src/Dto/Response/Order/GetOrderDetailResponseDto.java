@@ -1,27 +1,26 @@
 package com.src.Dto.Response.Order;
 
 import com.src.Dto.Response.Payment.GetPaymentResponseDto;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.math.BigDecimal;
 import java.util.List;
+import java.time.LocalDateTime;
 
-// DTO trả về thông tin chi tiết đơn hàng kèm danh sách dòng hàng và lịch sử thanh toán
+// Chi tiết đơn hàng
 public class GetOrderDetailResponseDto {
-    private Long id; // ID đơn hàng
-    private String code; // Mã đơn hàng (unique)
-    private String status; // Trạng thái đơn hàng
-    private String paymentMethod; // Phương thức thanh toán
-    private BigDecimal totalAmount; // Tổng giá trị đơn hàng
-    private Long createdBy; // ID người tạo đơn (auth.users)
-    private LocalDateTime paidAt; // Thời điểm thanh toán hoàn tất
-    private LocalDateTime cancelledAt; // Thời điểm hủy đơn
-    private String cancelReason; // Lý do hủy đơn
-    private LocalDateTime createdAt; // Thời điểm tạo đơn
-    private LocalDateTime updatedAt; // Thời điểm cập nhật gần nhất
-    private List<GetOrderItemResponseDto> items = new ArrayList<>(); // Danh sách các dòng hàng trong đơn
-    private List<GetPaymentResponseDto> payments = new ArrayList<>(); // Lịch sử các lần thanh toán của đơn
+    private Long id;
+    private String code;
+    private String status;
+    private String paymentMethod;
+    private BigDecimal totalAmount;
+    private Long createdById;
+    private String createdByName;
+    private LocalDateTime createdAt;
+    private LocalDateTime paidAt;
+    private LocalDateTime cancelledAt;
+    private String cancelReason;
+    private List<GetOrderItemResponseDto> items = new ArrayList<>();
+    private List<GetPaymentResponseDto> payments = new ArrayList<>();
 
     public Long getId() {
         return id;
@@ -63,12 +62,28 @@ public class GetOrderDetailResponseDto {
         this.totalAmount = totalAmount;
     }
 
-    public Long getCreatedBy() {
-        return createdBy;
+    public Long getCreatedById() {
+        return createdById;
     }
 
-    public void setCreatedBy(Long createdBy) {
-        this.createdBy = createdBy;
+    public void setCreatedById(Long createdById) {
+        this.createdById = createdById;
+    }
+
+    public String getCreatedByName() {
+        return createdByName;
+    }
+
+    public void setCreatedByName(String createdByName) {
+        this.createdByName = createdByName;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
     public LocalDateTime getPaidAt() {
@@ -93,22 +108,6 @@ public class GetOrderDetailResponseDto {
 
     public void setCancelReason(String cancelReason) {
         this.cancelReason = cancelReason;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
     }
 
     public List<GetOrderItemResponseDto> getItems() {

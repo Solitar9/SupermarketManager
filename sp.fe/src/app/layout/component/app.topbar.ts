@@ -8,11 +8,12 @@ import { LayoutService } from '@/layout/service/layout.service';
 import { MenuModule } from 'primeng/menu';
 import { AuthService } from '@/services/auth.service';
 import { SharedService } from '@/services/shared.service';
+import { SoundSetting } from '@/shared/components/sound-setting/sound-setting';
 
 @Component({
     selector: 'app-topbar',
     standalone: true,
-    imports: [RouterModule, CommonModule, StyleClassModule, AppConfigurator, MenuModule],
+    imports: [RouterModule, CommonModule, StyleClassModule, AppConfigurator, MenuModule, SoundSetting],
     template: ` <div class="layout-topbar">
         <div class="layout-topbar-logo-container">
             <button class="layout-menu-button layout-topbar-action" (click)="layoutService.onMenuToggle()">
@@ -25,6 +26,7 @@ import { SharedService } from '@/services/shared.service';
         </div>
 
         <div class="layout-topbar-actions">
+            <app-sound-setting />
             <div class="layout-config-menu">
                 <button type="button" class="layout-topbar-action" (click)="toggleDarkMode()">
                     <i [ngClass]="{ 'pi ': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>

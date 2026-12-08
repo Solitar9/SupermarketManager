@@ -1,11 +1,15 @@
 package com.src.Service.Impl;
 
+import com.src.Dto.Request.Product.UpdateProductDiscountRequestDto;
+import com.src.Shared.Price.PriceCalculator;
+import java.time.LocalDate;
 import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Repository.Impl.*;
 import com.src.Dto.Request.Product.GetPagingProductRequestDto;
 import com.src.Shared.Image.ImageDecoder;
 import com.src.External.Storage.Interface.StorageService;
 import com.src.Shared.Constant.AppConstants;
+import com.src.Shared.Constant.ProductTag;
 import com.src.Shared.HttpRequest.File.FileRequest;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -36,11 +40,13 @@ public class ProductServiceImpl extends BaseService implements ProductService {
     private final ImportReceiptItemRepository importReceiptItemRepository;
     private final OrderItemRepository orderItemRepository;
     private final StockAdjustmentRepository stockAdjustmentRepository;
-    // Đã thêm: kho lưu file, chỉ biết interface nên không phụ thuộc MinIO
+    private final StockLotRepository stockLotRepository;
+    // Kho lưu file, chỉ biết interface nên không phụ thuộc MinIO
     private final StorageService storageService;
 
-    public ProductServiceImpl(SpDbContext db, ProductRepository productRepository, ProductImageRepository productImageRepository, CategoryRepository categoryRepository, StorageService storageService, ImportReceiptItemRepository importReceiptItemRepository, OrderItemRepository orderItemRepository, StockAdjustmentRepository stockAdjustmentRepository) {
+    public ProductServiceImpl(SpDbContext db, ProductRepository productRepository, ProductImageRepository productImageRepository, CategoryRepository categoryRepository, StorageService storageService, ImportReceiptItemRepository importReceiptItemRepository, OrderItemRepository orderItemRepository, StockAdjustmentRepository stockAdjustmentRepository, StockLotRepository stockLotRepository) {
         super(db);
+        this.stockLotRepository = stockLotRepository;
         this.storageService = storageService;
         this.productRepository = productRepository;
         this.productImageRepository = productImageRepository;
@@ -64,12 +70,21 @@ public class ProductServiceImpl extends BaseService implements ProductService {
             Map<Long, String> thumbnails = productImageRepository.findThumbnailKeys(
                     products.stream().map(Product::getId).toList());
 
+            Map<Long, LocalDate> expiryDates = stockLotRepository.findNearestExpiry(products.stream().map(Product::getId).toList());
+
             BaseResponsePagingDto<GetProductResponseDto> result = new BaseResponsePagingDto<>();
             result.setItems(products.stream().map(p -> {
                 GetProductResponseDto response = mapper.map(p, GetProductResponseDto.class);
                 response.setCategoryId(p.getCategory().getId());
                 response.setCategoryName(p.getCategory().getName());
-                response.setThumbnailObjectKey(thumbnails.get(p.getId()));
+                response.setTags(p.getTagNames());
+                response.setSalePrice(PriceCalculator.salePrice(p.getPrice(), p.getDiscountPercent()));
+                response.setNearestExpiry(expiryDates.get(p.getId()));
+                String thumbnailKey = thumbnails.get(p.getId());
+                response.setThumbnailObjectKey(thumbnailKey);
+                if (thumbnailKey != null) {
+                    response.setThumbnailUrl(storageService.getUrl(thumbnailKey));
+                }
                 return response;
             }).toList());
             result.setTotalItems((int) productRepository.countPaging(dto));
@@ -79,9 +94,13 @@ public class ProductServiceImpl extends BaseService implements ProductService {
     //Service tạo sản phẩm
     @Override
     public CreateProductResponseDto createProduct(CreateProductRequestDto dto) {
-        // Đã thêm: chuyển phần kiểm tra null lên đầu, nếu để sau thì dto.getName() gây lỗi 500 trước khi kịp kiểm tra
-        if(dto == null || dto.getCode() == null || dto.getName() == null || dto.getPrice() == null || dto.getCategoryId() == null || dto.getUnit() == null) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Chưa điền đầy đủ thông tin cần thiết");
+        // Kiểm tra dữ liệu bắt buộc và độ dài trước, sai thì báo 400
+        if(dto == null || isBlank(dto.getCode()) || isBlank(dto.getName()) || dto.getPrice() == null || dto.getCategoryId() == null || isBlank(dto.getUnit())) {
+            throw new UserFriendlyException(ErrorCodes.PRODUCT_FIELDS_REQUIRED);
+        }
+        // Giới hạn khớp với độ dài cột trong entity Product
+        if (dto.getCode().trim().length() > 50 || dto.getName().trim().length() > 200 || dto.getUnit().trim().length() > 20) {
+            throw new UserFriendlyException(ErrorCodes.PRODUCT_FIELDS_TOO_LONG);
         }
         logger.info("createProduct, name = " + dto.getName() + " code = " +
                 dto.getCode() + " category = " + dto.getCategoryId() + " price = " + dto.getPrice() + " unit = " + dto.getUnit() + " stockQuantity = 0 active = true");
@@ -90,13 +109,13 @@ public class ProductServiceImpl extends BaseService implements ProductService {
         String name = dto.getName().trim();
         String code = dto.getCode().trim();
 
-        // Đã thêm: kiểm tra và giải mã toàn bộ ảnh trước, có ảnh sai thì dừng ngay, chưa ghi gì cả
+        // Kiểm tra và giải mã toàn bộ ảnh trước, có ảnh sai thì dừng ngay, chưa ghi gì cả
         List<FileRequest> files = ImageDecoder.decode(dto.getImages());
         if (files.size() > AppConstants.MAX_IMAGES_PER_PRODUCT) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mỗi mặt hàng tối đa " + AppConstants.MAX_IMAGES_PER_PRODUCT + " ảnh");
+            throw new UserFriendlyException(ErrorCodes.PRODUCT_TOO_MANY_IMAGES);
         }
 
-        // Đã thêm: ghi lại các file đã tải lên để dọn nếu lưu CSDL thất bại
+        // Ghi lại các file đã tải lên để dọn nếu lưu CSDL thất bại
         List<String> uploadedKeys = new ArrayList<>();
         Product saved;
         try {
@@ -105,28 +124,26 @@ public class ProductServiceImpl extends BaseService implements ProductService {
                         .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục"));
 
                 if(productRepository.productExistByCode(code, null) == true) {
-                    throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mã định danh không được trùng");
-                }
-                if(productRepository.productExistByName(name, null)) {
-                    throw new UserFriendlyException(ErrorCodes.SAME_NAME, "Tên sản phẩm bị trùng với sản phẩm khác");
+                    throw new UserFriendlyException(ErrorCodes.PRODUCT_CODE_EXISTED);
                 }
                 if(dto.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
-                    throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Giá mặt hàng không được phép nhỏ hơn 0");
+                    throw new UserFriendlyException(ErrorCodes.PRODUCT_PRICE_INVALID);
                 }
                 Product product = new Product();
                 product.setName(name);
                 product.setCategory(category);
                 product.setPrice(dto.getPrice());
                 product.setCode(code);
-                product.setUnit(dto.getUnit());
+                product.setUnit(dto.getUnit().trim());
+                product.replaceTags(ProductTag.parseAll(dto.getTags()));
                 Product created = productRepository.save(product);
 
-                // Đã thêm: tải ảnh lên, ảnh đầu tiên có sortOrder = 1
+                // Tải ảnh lên, ảnh đầu tiên có sortOrder = 1
                 uploadImages(created, files, 1, uploadedKeys);
                 return created;
             });
         } catch (RuntimeException e) {
-            // Đã thêm: CSDL đã rollback thì xoá luôn file vừa tải lên, tránh file rác
+            // CSDL đã rollback thì xoá luôn file vừa tải lên, tránh file rác
             storageService.deleteAll(uploadedKeys);
             throw e;
         }
@@ -135,7 +152,8 @@ public class ProductServiceImpl extends BaseService implements ProductService {
         CreateProductResponseDto res = mapper.map(saved, CreateProductResponseDto.class);
         Long categoryId = saved.getCategory().getId();
         res.setCategoryId(categoryId);
-        // Đã thêm: trả kèm ảnh và link xem
+        res.setTags(saved.getTagNames());
+        // Trả kèm ảnh và link xem
         res.setImages(findImages(saved.getId()));
         return res;
 
@@ -144,19 +162,22 @@ public class ProductServiceImpl extends BaseService implements ProductService {
     //Service sửa thông tin sản phẩm
     @Override
     public UpdateProductResponseDto updateProduct(Long id, UpdateProductRequestDto dto) {
-        // Đã thêm: kiểm tra null lên đầu, tránh lỗi 500 khi thiếu dữ liệu
-        if(dto == null || dto.getName() == null || dto.getPrice() == null || dto.getUnit() == null || dto.getCategoryId() == null) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Chưa điền đầy đủ thông tin cần thiết");
+        // Kiểm tra dữ liệu bắt buộc trước, thiếu thì báo 400
+        if (dto == null || isBlank(dto.getName()) || dto.getPrice() == null || isBlank(dto.getUnit()) || dto.getCategoryId() == null) {
+            throw new UserFriendlyException(ErrorCodes.PRODUCT_FIELDS_REQUIRED);
+        }
+        if (dto.getName().trim().length() > 200 || dto.getUnit().trim().length() > 20) {
+            throw new UserFriendlyException(ErrorCodes.PRODUCT_FIELDS_TOO_LONG);
+        }
+        if (dto.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new UserFriendlyException(ErrorCodes.PRODUCT_PRICE_INVALID);
         }
         logger.info("updateProduct, name = " + dto.getName() + " price = " + dto.getPrice() + " unit = " + dto.getUnit() +
                 " category = " + dto.getCategoryId() + " active = " + dto.getActive() + " deletedImageIds = " + dto.getDeletedImageIds());
 
         String name = dto.getName().trim();
-        if(name.length() > 100) {
-            throw new UserFriendlyException(ErrorCodes.MAX_NAME_LENGTH, "Tên sản phẩm không được dài quá 100 kí tự");
-        }
 
-        // Đã thêm: chuẩn bị ảnh mới, danh sách id cần xoá và 2 danh sách key để dọn file
+        // Chuẩn bị ảnh mới, danh sách id cần xoá và 2 danh sách key để dọn file
         List<FileRequest> files = ImageDecoder.decode(dto.getImages());
         Set<Long> deletedIds = dto.getDeletedImageIds() == null ? Set.of() : new HashSet<>(dto.getDeletedImageIds());
         List<String> uploadedKeys = new ArrayList<>();
@@ -167,37 +188,35 @@ public class ProductServiceImpl extends BaseService implements ProductService {
             updated = db.inTransaction(() -> {
                 Product product = productRepository.findById(id).orElseThrow(() ->
                     new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy sản phẩm"));
-                if(productRepository.productExistByName(name, id)) {
-                    throw new UserFriendlyException(ErrorCodes.SAME_NAME, "Tên sản phẩm bị trùng với sản phẩm khác");
-                }
-
-                if(dto.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
-                    throw new UserFriendlyException(ErrorCodes.UNABLE_TO_UNDER_0, "Giá sản phẩm không được nhỏ hơn  0");
-                }
                 Category category = categoryRepository.findById(dto.getCategoryId())
                         .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy danh mục"));
 
                 product.setName(name);
-                product.setUnit(dto.getUnit());
+                product.setUnit(dto.getUnit().trim());
                 product.setPrice(dto.getPrice());
                 product.setCategory(category);
-                product.setActive(dto.getActive());
+                if (dto.getActive() != null) {
+                    product.setActive(dto.getActive());
+                }
+                if (dto.getTags() != null) {
+                    product.replaceTags(ProductTag.parseAll(dto.getTags()));
+                }
 
-                // Đã thêm: ảnh cần xoá phải thuộc mặt hàng này, tổng số ảnh sau khi sửa không vượt giới hạn
+                // Ảnh cần xoá phải thuộc mặt hàng này, tổng số ảnh sau khi sửa không vượt giới hạn
                 List<ProductImage> images = productImageRepository.findByProductId(id);
                 List<ProductImage> removed = images.stream().filter(image -> deletedIds.contains(image.getId())).toList();
                 if (removed.size() != deletedIds.size()) {
-                    throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Ảnh cần xoá không thuộc mặt hàng này");
+                    throw new UserFriendlyException(ErrorCodes.PRODUCT_IMAGE_NOT_OWNED);
                 }
                 if (images.size() - removed.size() + files.size() > AppConstants.MAX_IMAGES_PER_PRODUCT) {
-                    throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Mỗi mặt hàng tối đa " + AppConstants.MAX_IMAGES_PER_PRODUCT + " ảnh");
+                    throw new UserFriendlyException(ErrorCodes.PRODUCT_TOO_MANY_IMAGES);
                 }
                 for (ProductImage image : removed) {
                     productImageRepository.delete(image);
                     deletedKeys.add(image.getObjectKey());
                 }
 
-                // Đã thêm: ảnh mới xếp sau ảnh lớn nhất còn lại
+                // Ảnh mới xếp sau ảnh lớn nhất còn lại
                 int nextSortOrder = images.stream()
                         .filter(image -> !deletedIds.contains(image.getId()))
                         .mapToInt(ProductImage::getSortOrder)
@@ -207,17 +226,18 @@ public class ProductServiceImpl extends BaseService implements ProductService {
                 return productRepository.save(product);
             });
         } catch (RuntimeException e) {
-            // Đã thêm: lưu thất bại thì xoá file vừa tải lên
+            // Lưu thất bại thì xoá file vừa tải lên
             storageService.deleteAll(uploadedKeys);
             throw e;
         }
-        // Đã thêm: chỉ xoá file cũ sau khi CSDL đã lưu thành công, tránh mất ảnh khi rollback
+        // Chỉ xoá file cũ sau khi CSDL đã lưu thành công, tránh mất ảnh khi rollback
         storageService.deleteAll(deletedKeys);
 
         UpdateProductResponseDto res = mapper.map(updated, UpdateProductResponseDto.class);
         Long categoryId = updated.getCategory().getId();
         res.setCategoryId(categoryId);
-        // Đã thêm: trả kèm danh sách ảnh sau khi sửa
+        res.setTags(updated.getTagNames());
+        // Trả kèm danh sách ảnh sau khi sửa
         res.setImages(findImages(id));
         return res;
     }
@@ -238,13 +258,15 @@ public class ProductServiceImpl extends BaseService implements ProductService {
             if (product.getCategory() != null) {
                 response.setCategoryId(product.getCategory().getId());
             }
-            // Đã thêm: dùng chung findImages để ảnh trả về có link xem
+            response.setTags(product.getTagNames());
+            response.setSalePrice(PriceCalculator.salePrice(product.getPrice(), product.getDiscountPercent()));
+            // Dùng chung findImages để ảnh trả về có link xem
             response.setImages(findImages(id));
             return response;
         });
     }
 
-    // Đã thêm: lấy ảnh của mặt hàng theo thứ tự hiển thị, kèm link xem
+    // Lấy ảnh của mặt hàng theo thứ tự hiển thị, kèm link xem
     @Override
     public List<ProductImageResponseDto> findImages(Long productId) {
         logger.info("findImages, productId=" + productId);
@@ -258,7 +280,7 @@ public class ProductServiceImpl extends BaseService implements ProductService {
         });
     }
 
-    // Đã thêm: lấy 1 ảnh theo id, ảnh của mặt hàng khác thì coi như không tìm thấy
+    // Lấy 1 ảnh theo id, ảnh của mặt hàng khác thì coi như không tìm thấy
     @Override
     public ProductImageResponseDto findImage(Long productId, Long imageId) {
         logger.info("findImage, productId=" + productId + ", imageId=" + imageId);
@@ -270,14 +292,14 @@ public class ProductServiceImpl extends BaseService implements ProductService {
         });
     }
 
-    // Đã thêm: đổi entity ảnh sang DTO kèm link xem
+    // Đổi entity ảnh sang DTO kèm link xem
     protected ProductImageResponseDto toImageResponse(ProductImage image) {
         ProductImageResponseDto response = mapper.map(image, ProductImageResponseDto.class);
         response.setUrl(storageService.getUrl(image.getObjectKey()));
         return response;
     }
 
-    // Đã thêm: tải ảnh lên thư mục theo mã mặt hàng và lưu key vào CSDL, gọi bên trong transaction.
+    // Tải ảnh lên thư mục theo mã mặt hàng và lưu key vào CSDL, gọi bên trong transaction.
     // uploadedKeys ghi lại file đã tải để nơi gọi dọn nếu transaction thất bại
     protected void uploadImages(Product product, List<FileRequest> files, int firstSortOrder, List<String> uploadedKeys) {
         storageService.uploadAll(AppConstants.PRODUCT_IMAGE_FOLDER + "/" + product.getCode(), files, uploadedKeys);
@@ -294,14 +316,34 @@ public class ProductServiceImpl extends BaseService implements ProductService {
     @Override
     public void deleteProduct (Long id) {
         logger.info("delete, id =" + id);
-        db.runInTransaction(() -> {
+        List<String> deletedKeys = db.inTransaction(() -> {
             Product product = productRepository.findById(id)
-                    .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy sản phẩm"));
-            if(importReceiptItemRepository.isProductIdExist(product) || orderItemRepository.isProductExistInOrder(product) || stockAdjustmentRepository.isStockAdjusmentBelongToProduct(product)) {
+                    .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy mặt hàng"));
+            if (importReceiptItemRepository.existsByProduct(product) || orderItemRepository.existsByProduct(product)
+                    || stockAdjustmentRepository.existsByProduct(product)) {
                 product.setActive(false);
-            } else {
-                productRepository.deleteById(id);
+                return List.<String>of();
             }
+            List<String> keys = productImageRepository.findByProductId(id).stream().map(ProductImage::getObjectKey).toList();
+            productRepository.deleteById(id);
+            return keys;
+        });
+        // Xoá file sau khi CSDL đã xoá xong
+        storageService.deleteAll(deletedKeys);
+    }
+
+    // Đặt phần trăm giảm giá đã được chủ tiệm duyệt, 0 là bỏ giảm
+    @Override
+    public GetProductDetailResponseDto updateDiscount(Long id, UpdateProductDiscountRequestDto dto) {
+        if (dto == null || dto.getDiscountPercent() == null || dto.getDiscountPercent() < 0 || dto.getDiscountPercent() > 99) {
+            throw new UserFriendlyException(ErrorCodes.PRODUCT_DISCOUNT_INVALID);
+        }
+        logger.info("updateDiscount, id=" + id + ", discountPercent=" + dto.getDiscountPercent());
+        return db.inTransaction(() -> {
+            Product product = productRepository.findById(id)
+                    .orElseThrow(() -> new UserFriendlyException(ErrorCodes.NOT_FOUND, "Không tìm thấy mặt hàng"));
+            product.setDiscountPercent(dto.getDiscountPercent());
+            return findById(id);
         });
     }
 }

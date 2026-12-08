@@ -6,6 +6,9 @@ import com.src.Shared.Config.AppConfig;
 import com.src.Shared.Constant.AppConstants;
 import com.src.Shared.HttpRequest.Error.ErrorCodes;
 import com.src.Shared.HttpRequest.File.FileRequest;
+import io.minio.BucketExistsArgs;
+import io.minio.errors.ErrorResponseException;
+import io.minio.MakeBucketArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
@@ -69,7 +72,32 @@ public class MinioStorageService implements StorageService {
             return key;
         } catch (Exception e) {
             LOG.log(Level.SEVERE, "upload, key = " + key, e);
-            throw new UserFriendlyException(ErrorCodes.INTERNAL_SERVER_ERROR, "Không tải được file lên, vui lòng thử lại");
+            throw new UserFriendlyException(ErrorCodes.FILE_UPLOAD_FAILED);
+        }
+    }
+
+    @Override
+    public void put(String key, FileRequest file) {
+        try {
+            boolean missing = false;
+            try {
+                missing = !client.bucketExists(BucketExistsArgs.builder().bucket(bucket).build());
+            } catch (ErrorResponseException e) {
+                // Khoá chỉ được đọc ghi file, không được xem bucket: coi như bucket đã có
+                LOG.fine("Không kiểm tra được bucket: " + e.errorResponse().code());
+            }
+            if (missing) {
+                client.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
+            }
+            client.putObject(PutObjectArgs.builder()
+                    .bucket(bucket)
+                    .object(key)
+                    .stream(file.getContent(), file.getSize(), -1)
+                    .contentType(file.getContentType())
+                    .build());
+        } catch (Exception e) {
+            LOG.log(Level.SEVERE, "put, key = " + key, e);
+            throw new UserFriendlyException(ErrorCodes.FILE_UPLOAD_FAILED);
         }
     }
 
@@ -84,7 +112,7 @@ public class MinioStorageService implements StorageService {
                     .build());
         } catch (Exception e) {
             LOG.log(Level.SEVERE, "getUrl, key = " + key, e);
-            throw new UserFriendlyException(ErrorCodes.INTERNAL_SERVER_ERROR, "Không tạo được link xem file");
+            throw new UserFriendlyException(ErrorCodes.FILE_URL_FAILED);
         }
     }
 

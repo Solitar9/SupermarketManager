@@ -1,5 +1,6 @@
 package com.src.Controller;
 
+import com.src.Dto.Request.Product.UpdateProductDiscountRequestDto;
 import com.src.Controller.Base.BaseController;
 import com.src.Controller.Filter.AuthFilter;
 import com.src.Dto.Request.Product.CreateProductRequestDto;
@@ -17,26 +18,31 @@ public class ProductController extends BaseController {
         get("", true, GetPagingProductRequestDto.class,
                 exchange -> productService.findPaging(readQuery(exchange, GetPagingProductRequestDto.class)));
 
-        //Thêm sản phẩm
+        // POST /api/products: thêm mặt hàng kèm ảnh
         post("", true, CreateProductRequestDto.class,
                 exchange -> productService.createProduct(readBody(exchange, CreateProductRequestDto.class)));
 
-        //Put, sửa thông tin sản phẩm
+        // PUT /api/products/{id}: sửa thông tin mặt hàng
         put("/{id}", true, UpdateProductRequestDto.class,
                 exchange -> productService.updateProduct(
                         pathParamLong(exchange, "id"),
                         readBody(exchange, UpdateProductRequestDto.class)));
+        // GET /api/products/{id}: chi tiết mặt hàng kèm ảnh
         get("/{id}", true, exchange -> productService.findById(pathParamLong(exchange, "id")));
 
-        // Đã thêm: GET /api/products/{id}/images: lấy danh sách ảnh của mặt hàng kèm link xem
+        // GET /api/products/{id}/images: lấy danh sách ảnh của mặt hàng kèm link xem
         get("/{id}/images", true, exchange -> productService.findImages(pathParamLong(exchange, "id")));
 
-        // Đã thêm: GET /api/products/{id}/images/{imageId}: lấy 1 ảnh của mặt hàng kèm link xem
+        // GET /api/products/{id}/images/{imageId}: lấy 1 ảnh của mặt hàng kèm link xem
         get("/{id}/images/{imageId}", true, exchange -> productService.findImage(
                 pathParamLong(exchange, "id"),
                 pathParamLong(exchange, "imageId")));
 
-        //Delete, xóa mặt hàng( xóa cứng khỏi database, nhưng không xóa các dòng phiếu nhập và hóa đơn liên quan)
+        // PUT /api/products/{id}/discount: đặt phần trăm giảm giá đã duyệt
+        put("/{id}/discount", true, UpdateProductDiscountRequestDto.class,
+                exchange -> productService.updateDiscount(pathParamLong(exchange, "id"), readBody(exchange, UpdateProductDiscountRequestDto.class)));
+
+        // DELETE /api/products/{id}: có chứng từ thì ngừng kinh doanh, chưa có thì xoá hẳn kèm ảnh
         delete("/{id}", true, exchange -> {
             productService.deleteProduct(pathParamLong(exchange, "id"));
             return null;

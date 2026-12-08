@@ -6,8 +6,9 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public class CreateProductResponseDto {
+    private List<String> tags;
 
-    // Đã thêm: id để FE gọi tiếp API khác, images để hiện ảnh vừa tải lên
+    // Id để FE gọi tiếp API khác, images để hiện ảnh vừa tải lên
     private Long id;
     private List<ProductImageResponseDto> images;
     private String code;
@@ -18,7 +19,6 @@ public class CreateProductResponseDto {
     private int stockQuantity = 0;
     private boolean active = true;
 
-    // Đã thêm: getter, setter cho id và images
     public Long getId() {
         return id;
     }
@@ -66,5 +66,13 @@ public class CreateProductResponseDto {
     }
     public void setUnit(String unit) {
         this.unit = unit;
+    }
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
     }
 }

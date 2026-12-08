@@ -2,5 +2,5 @@ package com.src.Shared.Constant;
 
 // các cách thanh toán
 public enum PaymentMethod {
-    CASH, PAYOS, VNPAY
+    CASH, PAYOS, VNPAY, SEPAY
 }

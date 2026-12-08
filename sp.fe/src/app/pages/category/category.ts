@@ -1,17 +1,20 @@
 import { ICreateCategory, IGetCategory } from '@/models/category.models';
 import { CategoryService } from '@/services/category.service';
+import { Breadcrumb } from '@/shared/components/breadcrumb/breadcrumb';
 import { BaseComponent } from '@/shared/components/base/base-component';
 import { DataTable } from '@/shared/components/data-table/data-table';
 import { CellViewTypes } from '@/shared/constants/data-table.constants';
 import { SharedImports } from '@/shared/import.shared';
 import { ICustomEmit, IColumn } from '@/shared/models/data-table.models';
 import { Component, inject, ViewChild } from '@angular/core';
+import { MenuItem } from 'primeng/api';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { TblAction } from './tbl-action';
+import { TblAction } from './tbl-action/tbl-action';
+import { TblThumb } from '@/pages/product/tbl-thumb';
 
 @Component({
     selector: 'app-category',
-    imports: [...SharedImports, DataTable],
+    imports: [...SharedImports, DataTable, Breadcrumb],
     templateUrl: './category.html',
     styleUrl: './category.scss'
 })
@@ -29,11 +32,18 @@ export class Category extends BaseComponent {
     editingId: number | null = null; // id danh mục đang sửa, null là đang thêm mới
 
     columns: IColumn[] = [
-        { header: 'STT', cellViewType: CellViewTypes.INDEX },
-        { header: 'Tên danh mục', field: 'name' },
-        { header: 'Mô tả', field: 'description' },
-        { header: 'Thao tác', cellViewType: CellViewTypes.CUSTOM_COMP, customComponent: TblAction }
+        { header: 'STT', cellViewType: CellViewTypes.INDEX, headerContainerStyle: 'width: 6rem', cellStyle: 'text-align:center' },
+        { header: 'Ảnh', headerContainerStyle: 'width: 6rem', cellViewType: CellViewTypes.CUSTOM_COMP, customComponent: TblThumb },
+        { header: 'Tên danh mục', field: 'name', headerContainerStyle: 'min-width: 12rem', cellStyle: 'text-align:center' },
+        { header: 'Mô tả', field: 'description', headerContainerStyle: 'min-width: 20rem', cellStyle: 'text-align:center' },
+        { header: 'Thao tác', headerContainerStyle: 'width: 6rem', cellViewType: CellViewTypes.CUSTOM_COMP, customComponent: TblAction }
     ];
+
+    imagePreview: string | null = null; // ảnh đang hiện trong form
+    image: ICreateCategory['image']; // ảnh mới chọn, chưa chọn thì giữ ảnh cũ
+
+    home: MenuItem = { icon: 'pi pi-home', routerLink: '/' };
+    breadcrumbs: MenuItem[] = [{ label: 'Hàng hoá' }, { label: 'Danh mục' }];
 
     override ngOnInit(): void {
         this.buildForm();
@@ -43,11 +53,12 @@ export class Category extends BaseComponent {
     // Khởi tạo form danh mục và câu thông báo lỗi tương ứng
     buildForm() {
         this.form = new FormGroup({
-            name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-            description: new FormControl('', { nonNullable: true })
+            name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)] }),
+            description: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(255)] })
         });
         this.ValidationMessages = {
-            name: { required: 'Vui lòng nhập tên danh mục' }
+            name: { required: 'Vui lòng nhập tên danh mục', pattern: 'Tên danh mục không được để trống', maxlength: 'Tên danh mục tối đa 100 ký tự' },
+            description: { maxlength: 'Mô tả tối đa 255 ký tự' }
         };
     }
 
@@ -64,7 +75,8 @@ export class Category extends BaseComponent {
             .subscribe({
                 next: (res) => {
                     if (!this.isResponseSucceed(res)) return;
-                    this.categories = res.data.items;
+                    // tbl-thumb đọc thumbnailUrl
+                    this.categories = res.data.items.map((item) => ({ ...item, thumbnailUrl: item.imageUrl }));
                     this.totalRecords = res.data.totalItems;
                 },
                 error: (resErr) => {
@@ -92,6 +104,8 @@ export class Category extends BaseComponent {
         this.editingId = null;
         this.formTitle = 'Thêm danh mục';
         this.form.reset({ name: '', description: '' });
+        this.image = undefined;
+        this.imagePreview = null;
         this.formVisible = true;
     }
 
@@ -120,7 +134,10 @@ export class Category extends BaseComponent {
     openEditForm(row: IGetCategory) {
         this.editingId = row.id;
         this.formTitle = 'Sửa danh mục';
-        this.form.reset({ name: row.name, description: row.description });
+        // Danh mục không có mô tả thì BE trả null, phải đổi về chuỗi rỗng để lúc lưu gọi trim() không lỗi
+        this.form.reset({ name: row.name, description: row.description ?? '' });
+        this.image = undefined;
+        this.imagePreview = row.imageUrl ?? null;
         this.formVisible = true;
     }
 
@@ -131,7 +148,8 @@ export class Category extends BaseComponent {
         const value = this.form.getRawValue();
         const body: ICreateCategory = {
             name: value.name.trim(),
-            description: value.description.trim()
+            description: value.description.trim(),
+            image: this.image
         };
 
         const isEdit = this.editingId !== null;
@@ -153,6 +171,26 @@ export class Category extends BaseComponent {
             .add(() => {
                 this.loading = false;
             });
+    }
+
+    // Đọc ảnh vừa chọn thành Base64 để gửi cùng form
+    onImageSelected(event: Event) {
+        const input = event.target as HTMLInputElement;
+        const file = input.files?.[0];
+        input.value = '';
+        if (!file) return;
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+            this.messageWarning('Chọn ảnh JPG, PNG hoặc WEBP, tối đa 5 MB');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            const dataUrl = reader.result as string;
+            this.imagePreview = dataUrl;
+            this.image = { fileName: file.name, contentType: file.type, data: dataUrl.substring(dataUrl.indexOf(',') + 1) };
+        };
+        reader.onerror = () => this.messageError('Không đọc được ảnh');
+        reader.readAsDataURL(file);
     }
 
     // Hỏi xác nhận trước khi xoá danh mục

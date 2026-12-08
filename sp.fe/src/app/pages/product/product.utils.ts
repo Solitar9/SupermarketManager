@@ -4,9 +4,32 @@ import { Utils } from '@/shared/utils';
 
 const LOW_STOCK = 10; // tồn kho dưới mức này được coi là sắp hết
 
+// Các tag gắn được cho mặt hàng, value khớp enum ProductTag của BE
+export const PRODUCT_TAGS = [
+    { value: 'BEST_SELLER', label: 'Bán chạy', class: 'bg-red-500 text-white' },
+    { value: 'NEW', label: 'Mới', class: 'bg-emerald-500 text-white' },
+    { value: 'PROMOTION', label: 'Khuyến mãi', class: 'bg-orange-500 text-white' },
+    { value: 'FEATURED', label: 'Nổi bật', class: 'bg-violet-500 text-white' }
+];
+
+// Đổi danh sách mã tag thành tag có nhãn và màu để hiện lên màn hình
+export function toTags(values: string[] | undefined) {
+    return PRODUCT_TAGS.filter((tag) => values?.includes(tag.value));
+}
+
 // Định dạng giá tiền kiểu Việt Nam, ví dụ 12.000 đ
 export function formatPrice(price: number): string {
     return `${Utils.transformMoney(price)} đ`;
+}
+
+// Giá đang bán, kèm phần trăm giảm nếu có
+export function salePriceText(product: Pick<Product, 'salePrice' | 'discountPercent'>): string {
+    return product.discountPercent > 0 ? `${formatPrice(product.salePrice)} (-${product.discountPercent}%)` : formatPrice(product.salePrice);
+}
+
+// Hàng đang tồn đã có lô quá hạn (so chuỗi yyyy-MM-dd)
+export function isExpired(nearestExpiry: string | null | undefined): boolean {
+    return !!nearestExpiry && nearestExpiry < Utils.toDateParam(new Date())!;
 }
 
 // Nhãn tồn kho: Hết hàng, Sắp hết: n hoặc Còn n
@@ -37,8 +60,11 @@ export function statusText(active: boolean): string {
 export function toProductRow(product: Product): ProductRow {
     return {
         ...product,
-        priceText: formatPrice(product.price),
+        priceText: salePriceText(product),
         stockText: stockText(product.stockQuantity),
-        statusText: statusText(product.active)
+        statusText: statusText(product.active),
+        tagText: toTags(product.tags)
+            .map((tag) => tag.label)
+            .join(', ')
     };
 }

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GetProductDetailResponseDto {
+    private List<String> tags;
     private Long id;
     private String code;
     private String name;
@@ -85,5 +86,34 @@ public class GetProductDetailResponseDto {
 
     public void setImages(List<ProductImageResponseDto> images) {
         this.images = images;
+    }
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
+    }
+
+    private int discountPercent;
+
+    public int getDiscountPercent() {
+        return discountPercent;
+    }
+
+    public void setDiscountPercent(int discountPercent) {
+        this.discountPercent = discountPercent;
+    }
+
+    // Giá bán sau khi trừ giảm giá
+    private BigDecimal salePrice;
+
+    public BigDecimal getSalePrice() {
+        return salePrice;
+    }
+
+    public void setSalePrice(BigDecimal salePrice) {
+        this.salePrice = salePrice;
     }
 }

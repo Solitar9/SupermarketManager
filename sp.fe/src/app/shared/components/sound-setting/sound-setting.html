@@ -1,0 +1,19 @@
+<button type="button" class="layout-topbar-action" title="Loa báo chuyển khoản" aria-label="Loa báo chuyển khoản" (click)="panel.toggle($event)">
+    <i class="pi" [ngClass]="sound.enabled() ? 'pi-volume-up' : 'pi-volume-off'"></i>
+</button>
+<p-popover #panel>
+    <div class="flex flex-col gap-4 w-72">
+        <div class="flex justify-between items-center gap-2">
+            <span class="font-medium">Loa báo tiền về</span>
+            <p-toggleswitch [ngModel]="sound.enabled()" (ngModelChange)="sound.save($event, sound.volume())" ariaLabel="Bật loa" />
+        </div>
+        <div class="flex flex-col gap-3">
+            <div class="flex justify-between"><span>Âm lượng</span><strong>{{ sound.volume() }}%</strong></div>
+            <p-slider [ngModel]="sound.volume()" (ngModelChange)="sound.save(sound.enabled(), $event)" [min]="0" [max]="100" [step]="5" [disabled]="!sound.enabled()" />
+        </div>
+        <p-button label="Nghe thử" icon="pi pi-play" severity="secondary" [outlined]="true" (onClick)="onTest()" />
+        @if (!sound.vietnameseVoice) {
+            <small class="text-orange-600">Máy chưa có giọng đọc tiếng Việt nên chỉ kêu "ting". Dùng Microsoft Edge, hoặc cài giọng tiếng Việt trong Windows.</small>
+        }
+    </div>
+</p-popover>

@@ -1,0 +1,71 @@
+<div class="card">
+    <div class="flex flex-row justify-between items-center mb-4">
+        <div class="font-semibold text-xl uppercase">Kiểm kê kho</div>
+    </div>
+
+    <app-breadcrumb [home]="home" [items]="breadcrumbs" />
+
+    <form (ngSubmit)="onSearch()">
+        <div class="flex flex-wrap justify-between items-center gap-2 mt-4">
+            <p-iconfield class="flex-1">
+                <p-inputicon class="pi pi-search" />
+                <input pInputText type="text" name="keyword" placeholder="Tìm theo mã, tên mặt hàng, lý do" class="w-full max-w-150" [(ngModel)]="keyword" />
+            </p-iconfield>
+
+            <div class="flex flex-row items-center space-x-2">
+                <p-button label="Tìm kiếm" type="submit" styleClass="w-32" />
+                <p-button label="Thêm mới" type="button" styleClass="w-32" (onClick)="onAdd()" />
+            </div>
+        </div>
+    </form>
+
+    <div class="mt-4">
+        <app-data-table
+            tableKey="stock-adjustment"
+            [columns]="columns"
+            [data]="adjustments"
+            [pageSize]="MAX_PAGE_SIZE"
+            [pageNumber]="pageNumber"
+            [total]="totalRecords"
+            [loading]="loading"
+            (onPageChanged)="onPageChanged($event)"
+            (onError)="messageWarning($event)"
+        />
+    </div>
+</div>
+
+<p-dialog header="Ghi kết quả kiểm kê" [(visible)]="formVisible" [modal]="true" [draggable]="false" [style]="{ width: '32rem' }">
+    <form [formGroup]="form" (ngSubmit)="onSave()" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+            <label class="font-medium">Mặt hàng <span class="text-red-500">*</span></label>
+            <p-select formControlName="productId" [options]="products" optionLabel="label" optionValue="id" [filter]="true" placeholder="Chọn mặt hàng" appendTo="body" styleClass="w-full" />
+            @if (selectedProduct) {
+                <small class="text-muted-color">Tồn trên máy: {{ selectedProduct.stockQuantity }} {{ selectedProduct.unit }}</small>
+            }
+            @if (getError('productId')) {
+                <p-message severity="error" size="small" variant="simple">{{ getError('productId') }}</p-message>
+            }
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <label class="font-medium">Số lượng đếm được <span class="text-red-500">*</span></label>
+            <p-inputnumber formControlName="quantityAfter" [max]="1000000" styleClass="w-full" inputStyleClass="w-full" />
+            @if (getError('quantityAfter')) {
+                <p-message severity="error" size="small" variant="simple">{{ getError('quantityAfter') }}</p-message>
+            }
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <label for="reason" class="font-medium">Lý do <span class="text-red-500">*</span></label>
+            <textarea pTextarea id="reason" formControlName="reason" rows="3" class="w-full" placeholder="Vd: hàng hỏng, hết hạn bỏ đi, đếm thiếu"></textarea>
+            @if (getError('reason')) {
+                <p-message severity="error" size="small" variant="simple">{{ getError('reason') }}</p-message>
+            }
+        </div>
+
+        <div class="flex justify-end gap-2">
+            <p-button type="button" label="Hủy" icon="pi pi-times" severity="secondary" [outlined]="true" (onClick)="formVisible = false" />
+            <p-button type="submit" label="Lưu" icon="pi pi-save" [loading]="saving" />
+        </div>
+    </form>
+</p-dialog>
