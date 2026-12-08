@@ -1,8 +1,9 @@
 package com.src.Dto.Response.StockAdjustment;
 
-// Thông tin một lần điều chỉnh tồn kho trả về kèm mặt hàng và người thực hiện
-public class GetStockAdjustmentResponseDto {
+import java.time.LocalDateTime;
 
+// Một lần điều chỉnh tồn
+public class GetStockAdjustmentResponseDto {
     private Long id;
     private Long productId;
     private String productCode;
@@ -12,7 +13,7 @@ public class GetStockAdjustmentResponseDto {
     private String reason;
     private Long createdById;
     private String createdByName;
-    private String createdAt;
+    private LocalDateTime createdAt;
 
     public Long getId() {
         return id;
@@ -86,11 +87,11 @@ public class GetStockAdjustmentResponseDto {
         this.createdByName = createdByName;
     }
 
-    public String getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(String createdAt) {
+    public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 }

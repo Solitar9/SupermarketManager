@@ -1,15 +1,20 @@
 package com.src.Dto.Response.Category;
 
-import com.src.Dto.Response.Product.ProductImageResponseDto;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class GetCategoryResponseDto {
     private Long id;
     private String name;
     private String description;
-    private List<ProductImageResponseDto> images = new ArrayList<>();
+    private String imageUrl;
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
 
     public Long getId() {
         return id;
@@ -35,11 +40,5 @@ public class GetCategoryResponseDto {
         this.description = description;
     }
 
-    public List<ProductImageResponseDto> getImages() {
-        return images;
-    }
 
-    public void setImages(List<ProductImageResponseDto> images) {
-        this.images = images;
-    }
 }

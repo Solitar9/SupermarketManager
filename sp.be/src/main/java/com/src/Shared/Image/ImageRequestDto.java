@@ -1,6 +1,6 @@
 package com.src.Shared.Image;
 
-// Đã thêm: một ảnh FE gửi trong JSON, dùng chung cho mọi API có ảnh. data là nội dung file mã hoá Base64
+// Một ảnh FE gửi trong JSON, dùng chung cho mọi API có ảnh. data là nội dung file mã hoá Base64
 public class ImageRequestDto {
     private String fileName;
     private String contentType;

@@ -111,8 +111,9 @@ public final class OpenApiConfig {
             operation.requestBody(new RequestBody().required(true)
                     .content(new Content().addMediaType("application/octet-stream", new MediaType().schema(new BinarySchema()))));
         } else if (bodyType != null) {
-            // Sinh mô tả body từ class DTO để Swagger hiện sẵn form nhập
-            ModelConverters.getInstance().read(bodyType).forEach(openApi.getComponents()::addSchemas);
+            // Sinh mô tả body từ class DTO để Swagger hiện sẵn form nhập.
+            // Dùng readAll để lấy cả class con (vd List<...ItemRequestDto>), read chỉ lấy class ngoài cùng
+            ModelConverters.getInstance().readAll(bodyType).forEach(openApi.getComponents()::addSchemas);
             Schema<?> schema = new Schema<>().$ref(bodyType.getSimpleName());
             operation.requestBody(new RequestBody().required(true)
                     .content(new Content().addMediaType("application/json", new MediaType().schema(schema))));

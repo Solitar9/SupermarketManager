@@ -5,6 +5,8 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializer;
 import com.src.Controller.Filter.AuthFilter;
 import com.src.Exception.BaseException;
 import com.src.Exception.UserFriendlyException;
@@ -31,6 +33,8 @@ import java.lang.reflect.Field;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -46,7 +50,14 @@ import java.util.logging.Logger;
 public abstract class BaseController implements HttpHandler {
 
     private static final Logger LOG = Logger.getLogger(BaseController.class.getName());
-    private static final Gson GSON = new GsonBuilder().serializeNulls().create();
+    // Gson không tự ghi được LocalDateTime nên khai báo ghi ra chuỗi dạng 2026-12-07T18:30:00
+    private static final Gson GSON = new GsonBuilder()
+            .serializeNulls()
+            .registerTypeAdapter(LocalDateTime.class,
+                    (JsonSerializer<LocalDateTime>) (value, type, context) -> new JsonPrimitive(value.toString()))
+            .registerTypeAdapter(LocalDate.class,
+                    (JsonSerializer<LocalDate>) (value, type, context) -> new JsonPrimitive(value.toString()))
+            .create();
 
     // queryType: class chứa các tham số query (để hiện trên Swagger), không có thì null.
     // bodyType: class của body JSON, hoặc FileRequest nếu body là file, không có body thì null
@@ -197,7 +208,7 @@ public abstract class BaseController implements HttpHandler {
         try (Reader reader = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8)) {
             return GSON.fromJson(reader, type);
         } catch (JsonParseException e) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Dữ liệu JSON không hợp lệ");
+            throw new UserFriendlyException(ErrorCodes.INVALID_JSON);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -215,7 +226,7 @@ public abstract class BaseController implements HttpHandler {
         try {
             return Long.valueOf(pathParam(exchange, name));
         } catch (NumberFormatException e) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Tham số " + name + " không hợp lệ");
+            throw new UserFriendlyException(ErrorCodes.INVALID_PATH_PARAM);
         }
     }
 
@@ -237,7 +248,7 @@ public abstract class BaseController implements HttpHandler {
                 params.computeIfAbsent(name, key -> new ArrayList<>()).add(value);
             }
         } catch (IllegalArgumentException e) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Tham số truy vấn không hợp lệ");
+            throw new UserFriendlyException(ErrorCodes.INVALID_QUERY_PARAM);
         }
         return params;
     }
@@ -277,7 +288,7 @@ public abstract class BaseController implements HttpHandler {
         try {
             return GSON.fromJson(json, type);
         } catch (JsonParseException e) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Tham số truy vấn không hợp lệ");
+            throw new UserFriendlyException(ErrorCodes.INVALID_QUERY_PARAM);
         }
     }
 
@@ -295,7 +306,7 @@ public abstract class BaseController implements HttpHandler {
             size = 0;
         }
         if (contentType == null || size <= 0) {
-            throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Vui lòng chọn file cần tải lên");
+            throw new UserFriendlyException(ErrorCodes.FILE_REQUIRED);
         }
         return new FileRequest(
                 fileName == null ? null : URLDecoder.decode(fileName, StandardCharsets.UTF_8),

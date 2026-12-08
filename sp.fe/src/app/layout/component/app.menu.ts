@@ -25,7 +25,24 @@ export class AppMenu {
         this.model = [
             {
                 label: 'Trang chủ',
-                items: [{ label: 'Dashboard', icon: 'pi pi-fw pi-home', routerLink: ['/'] }]
+                items: [
+                    { label: 'Dashboard', icon: 'pi pi-fw pi-home', routerLink: ['/'] },
+                    { label: 'Báo cáo thống kê', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/report'] }
+                ]
+            },
+            {
+                label: 'Bán hàng',
+                items: [
+                    { label: 'Bán tại quầy', icon: 'pi pi-fw pi-shopping-cart', routerLink: ['/sale'] },
+                    { label: 'Đơn hàng', icon: 'pi pi-fw pi-receipt', routerLink: ['/order'] }
+                ]
+            },
+            {
+                label: 'Kho',
+                items: [
+                    { label: 'Nhập hàng', icon: 'pi pi-fw pi-truck', routerLink: ['/import-receipt'] },
+                    { label: 'Kiểm kê', icon: 'pi pi-fw pi-clipboard', routerLink: ['/stock-adjustment'] }
+                ]
             },
             {
                 label: 'Hàng hoá',

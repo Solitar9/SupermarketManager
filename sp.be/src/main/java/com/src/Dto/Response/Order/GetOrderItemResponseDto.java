@@ -2,16 +2,17 @@ package com.src.Dto.Response.Order;
 
 import java.math.BigDecimal;
 
-// DTO đại diện cho từng dòng mặt hàng trong chi tiết đơn hàng
+// Dòng đơn hàng
 public class GetOrderItemResponseDto {
-    private Long id; // ID dòng chi tiết đơn hàng
-    private Long productId; // ID sản phẩm
-    private String productCode; // Mã sản phẩm
-    private String productName; // Tên sản phẩm (ưu tiên snapshot trên order_items hoặc từ catalog.products)
-    private String unit; // Đơn vị tính của sản phẩm
-    private Integer quantity; // Số lượng mua
-    private BigDecimal unitPrice; // Đơn giá tại thời điểm đặt hàng
-    private BigDecimal totalPrice; // Thành tiền của dòng hàng (quantity * unitPrice)
+    private Long id;
+    private Long productId;
+    private String productCode;
+    private String productName;
+    private String unit;
+    private Integer quantity;
+    private BigDecimal originalPrice;
+    private BigDecimal unitPrice;
+    private BigDecimal totalPrice;
 
     public Long getId() {
         return id;
@@ -59,6 +60,14 @@ public class GetOrderItemResponseDto {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
+    }
+
+    public BigDecimal getOriginalPrice() {
+        return originalPrice;
+    }
+
+    public void setOriginalPrice(BigDecimal originalPrice) {
+        this.originalPrice = originalPrice;
     }
 
     public BigDecimal getUnitPrice() {

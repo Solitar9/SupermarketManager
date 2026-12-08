@@ -4,7 +4,6 @@ import com.src.DbContext.Persistence.Db.SpDbContext;
 import com.src.DbContext.Repository.Base.BaseRepository;
 import com.src.Dto.Request.Category.GetPagingCategoryRequestDto;
 import com.src.Entity.Category;
-import com.src.Entity.ProductImage;
 import com.src.Shared.HttpRequest.BaseRequest.PagingExtension;
 import jakarta.persistence.TypedQuery;
 
@@ -41,7 +40,7 @@ public class CategoryRepository extends BaseRepository<Category> {
     //Tìm các danh mục có cùng tên với Keyword
     public long countPaging(GetPagingCategoryRequestDto dto) {
         boolean hasKeyword = dto.getKeyword() != null && !dto.getKeyword().isEmpty();
-        String paging = "SELECT COUNT(c) FROM Category c" + (hasKeyword ? "WHERE LOWER(c.name) LIKE :keyword" : "");
+        String paging = "SELECT COUNT(c) FROM Category c" + (hasKeyword ? " WHERE LOWER(c.name) LIKE :keyword" : "");
         TypedQuery<Long> query = db.entityManager().createQuery(paging, Long.class);
         if(hasKeyword) {
             query.setParameter("keyword" , "%" + dto.getKeyword().toLowerCase() + "%");
@@ -64,17 +63,4 @@ public class CategoryRepository extends BaseRepository<Category> {
                 .setParameter("id", id)
                 .executeUpdate();
     }
-    // Lấy danh sách ảnh của các mặt hàng thuộc danh mục theo categoryId
-    public List<ProductImage> findImagesByCategoryId(Long categoryId) {
-        return db.entityManager()
-                .createQuery(
-                        "SELECT img FROM ProductImage img"
-                                + " WHERE img.product.category.id = :categoryId"
-                                + " ORDER BY img.id ASC",
-                        ProductImage.class
-                )
-                .setParameter("categoryId", categoryId)
-                .getResultList();
-    }
-
 }

@@ -1,0 +1,212 @@
+<div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+    <div class="font-semibold text-xl uppercase">Tổng quan cửa hàng</div>
+    <div class="flex gap-2">
+        <p-button label="Bán hàng" icon="pi pi-shopping-cart" routerLink="/sale" />
+        <p-button label="Nhập hàng" icon="pi pi-truck" severity="secondary" [outlined]="true" routerLink="/import-receipt" />
+    </div>
+</div>
+
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
+    <a class="card mb-0! block text-color hover:shadow-md transition-shadow" routerLink="/report">
+        <div class="flex justify-between items-start gap-2">
+            <div class="text-muted-color">Doanh thu hôm nay</div>
+            <i class="pi pi-wallet text-muted-color"></i>
+        </div>
+        <div class="text-3xl font-semibold mt-2">{{ formatPrice(today?.revenue ?? 0) }}</div>
+        <small class="text-muted-color">{{ today?.orderCount ?? 0 }} đơn đã thanh toán</small>
+    </a>
+    <a class="card mb-0! block text-color hover:shadow-md transition-shadow" routerLink="/report">
+        <div class="flex justify-between items-start gap-2">
+            <div class="text-muted-color">Lãi gộp hôm nay</div>
+            <i class="pi pi-chart-line text-muted-color"></i>
+        </div>
+        <div class="text-3xl font-semibold mt-2">{{ formatPrice(today?.profit ?? 0) }}</div>
+        <small class="text-muted-color">Số chính thức xem ở Báo cáo</small>
+    </a>
+    <a class="card mb-0! block text-color hover:shadow-md transition-shadow" routerLink="/order">
+        <div class="flex justify-between items-start gap-2">
+            <div class="text-muted-color">Đơn chờ thanh toán</div>
+            <i class="pi pi-clock text-muted-color"></i>
+        </div>
+        <div class="text-3xl font-semibold mt-2">{{ pendingOrders }}</div>
+        <small class="text-muted-color">Bấm để xử lý</small>
+    </a>
+    <div class="card mb-0!">
+        <div class="flex justify-between items-start gap-2">
+            <div class="text-muted-color">Hàng cần chú ý</div>
+            <i class="pi pi-exclamation-triangle text-muted-color"></i>
+        </div>
+        <div class="text-3xl font-semibold mt-2">{{ expiring.length + lowStock.length }}</div>
+        <small class="text-muted-color">{{ expiring.length }} lô sắp hết hạn · {{ lowStock.length }} món sắp hết</small>
+    </div>
+</div>
+
+<div class="flex items-center gap-2 mb-3">
+    <span class="text-muted-color">Biểu đồ trong</span>
+    @for (range of RANGES; track range) {
+        <p-button [label]="range + ' ngày'" size="small" severity="secondary" [outlined]="days !== range" (onClick)="loadReport(range)" />
+    }
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-4">
+    <div class="card mb-0! xl:col-span-2">
+        <div class="font-semibold mb-2">Doanh thu và lãi gộp theo ngày</div>
+        @if (report && report.summary.revenue > 0) {
+            <p-chart type="bar" [data]="trendChart" [options]="barOptions" height="18rem" />
+        } @else {
+            <div class="h-72 flex items-center justify-center text-muted-color">Chưa có đơn nào</div>
+        }
+    </div>
+    <div class="card mb-0!">
+        <div class="font-semibold mb-2">Khách trả bằng gì</div>
+        @if (report && report.summary.revenue > 0) {
+            <p-chart type="doughnut" [data]="methodChart" [options]="doughnutOptions" height="18rem" />
+        } @else {
+            <div class="h-72 flex items-center justify-center text-muted-color">Chưa có đơn nào</div>
+        }
+    </div>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
+    <div class="card mb-0!">
+        <div class="font-semibold mb-2">Doanh thu theo danh mục</div>
+        @if (report && report.categories.length > 0) {
+            <p-chart type="bar" [data]="categoryChart" [options]="sideOptions" height="18rem" />
+        } @else {
+            <div class="h-72 flex items-center justify-center text-muted-color">Chưa có đơn nào</div>
+        }
+    </div>
+    <div class="card mb-0!">
+        <div class="font-semibold mb-2">5 mặt hàng bán được nhiều tiền nhất</div>
+        @if (report && report.products.length > 0) {
+            <p-chart type="bar" [data]="productChart" [options]="sideOptions" height="18rem" />
+        } @else {
+            <div class="h-72 flex items-center justify-center text-muted-color">Chưa có đơn nào</div>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+        <div class="font-semibold text-xl uppercase">Kho cần chú ý</div>
+    </div>
+
+    @if (expiredCount > 0) {
+        <p-message severity="error" class="block mb-2">Có {{ expiredCount }} lô đã quá hạn. Nên bỏ khỏi kệ và ghi giảm ở trang Kiểm kê.</p-message>
+    }
+
+    <p-tabs value="expiring">
+        <p-tablist>
+            <p-tab value="expiring">Sắp hết hạn ({{ expiring.length }})</p-tab>
+            <p-tab value="old">Tồn lâu ({{ oldStock.length }})</p-tab>
+            <p-tab value="low">Sắp hết hàng ({{ lowStock.length }})</p-tab>
+        </p-tablist>
+        <p-tabpanels>
+            <p-tabpanel value="expiring">
+                <div class="text-muted-color mb-3">Còn dưới 15 ngày. Mức giảm áp cho cả mặt hàng và giữ tới khi bấm "Bỏ giảm".</div>
+                <p-table [value]="expiring" [showGridlines]="true" [paginator]="expiring.length > 10" [rows]="10" responsiveLayout="scroll">
+                    <ng-template #header>
+                        <tr>
+                            <th>Mặt hàng</th>
+                            <th class="text-right!">Còn trong lô</th>
+                            <th>Hạn sử dụng</th>
+                            <th class="text-right!">Đang giảm</th>
+                            <th style="width: 22rem">Mức giảm duyệt (%)</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template #body let-row>
+                        <tr>
+                            <td>
+                                <div class="font-medium">{{ row.productName }}</div>
+                                <small class="text-muted-color">{{ row.productCode }}</small>
+                            </td>
+                            <td class="text-right!">{{ row.remainingQuantity }} {{ row.unit }}</td>
+                            <td>
+                                {{ row.expiryDate | date: 'dd/MM/yyyy' }}
+                                @if (row.expired) {
+                                    <span class="text-xs font-bold rounded-md px-2 py-0.5 ml-2 bg-red-600 text-white">Đã quá hạn</span>
+                                }
+                            </td>
+                            <td class="text-right!">{{ row.discountPercent > 0 ? row.discountPercent + '%' : '—' }}</td>
+                            <td>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p-inputnumber [(ngModel)]="row.percent" [min]="0" [max]="99" inputStyleClass="w-16 text-center" />
+                                    <p-button label="Duyệt" size="small" (onClick)="onDiscount(row, row.percent)" />
+                                    @if (row.discountPercent > 0) {
+                                        <p-button label="Bỏ giảm" size="small" severity="secondary" [outlined]="true" (onClick)="onDiscount(row, 0)" />
+                                    }
+                                    <small class="text-muted-color">Gợi ý {{ row.suggestedDiscount }}%</small>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template #emptymessage>
+                        <tr><td colspan="5">Không có lô nào sắp hết hạn</td></tr>
+                    </ng-template>
+                </p-table>
+            </p-tabpanel>
+            <p-tabpanel value="old">
+                <div class="text-muted-color mb-3">Nhập đã quá 60 ngày mà chưa bán hết.</div>
+                <p-table [value]="oldStock" [showGridlines]="true" [paginator]="oldStock.length > 10" [rows]="10" responsiveLayout="scroll">
+                    <ng-template #header>
+                        <tr>
+                            <th>Mặt hàng</th>
+                            <th class="text-right!">Còn trong lô</th>
+                            <th>Ngày nhập</th>
+                            <th class="text-right!">Đang giảm</th>
+                            <th style="width: 22rem">Mức giảm duyệt (%)</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template #body let-row>
+                        <tr>
+                            <td>
+                                <div class="font-medium">{{ row.productName }}</div>
+                                <small class="text-muted-color">{{ row.productCode }}</small>
+                            </td>
+                            <td class="text-right!">{{ row.remainingQuantity }} {{ row.unit }}</td>
+                            <td>{{ row.receivedAt | date: 'dd/MM/yyyy' }}</td>
+                            <td class="text-right!">{{ row.discountPercent > 0 ? row.discountPercent + '%' : '—' }}</td>
+                            <td>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p-inputnumber [(ngModel)]="row.percent" [min]="0" [max]="99" inputStyleClass="w-16 text-center" />
+                                    <p-button label="Duyệt" size="small" (onClick)="onDiscount(row, row.percent)" />
+                                    @if (row.discountPercent > 0) {
+                                        <p-button label="Bỏ giảm" size="small" severity="secondary" [outlined]="true" (onClick)="onDiscount(row, 0)" />
+                                    }
+                                    <small class="text-muted-color">Gợi ý {{ row.suggestedDiscount }}%</small>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template #emptymessage>
+                        <tr><td colspan="5">Không có lô nào tồn lâu</td></tr>
+                    </ng-template>
+                </p-table>
+            </p-tabpanel>
+            <p-tabpanel value="low">
+                <div class="text-muted-color mb-3">Tồn dưới 10, cần gọi hàng.</div>
+                <p-table [value]="lowStock" [showGridlines]="true" [paginator]="lowStock.length > 10" [rows]="10" responsiveLayout="scroll">
+                    <ng-template #header>
+                        <tr>
+                            <th>Mã</th>
+                            <th>Tên mặt hàng</th>
+                            <th class="text-right!">Tồn</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template #body let-row>
+                        <tr>
+                            <td>{{ row.productCode }}</td>
+                            <td>{{ row.productName }}</td>
+                            <td class="text-right!">
+                                <span class="font-semibold" [ngClass]="row.stockQuantity === 0 ? 'text-red-500' : ''">{{ row.stockQuantity === 0 ? 'Hết hàng' : row.stockQuantity + ' ' + row.unit }}</span>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template #emptymessage>
+                        <tr><td colspan="3">Không có mặt hàng nào sắp hết</td></tr>
+                    </ng-template>
+                </p-table>
+            </p-tabpanel>
+        </p-tabpanels>
+    </p-tabs>
+</div>

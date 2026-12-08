@@ -68,6 +68,23 @@
             <artifactId>modelmapper</artifactId>
             <version>3.2.1</version>
         </dependency>
+        <!-- Xuất hoá đơn PDF, fonts-extra có font Unicode hiển thị được tiếng Việt -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>2.0.3</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf-fonts-extra</artifactId>
+            <version>2.0.3</version>
+        </dependency>
+        <!-- Xuất báo cáo Excel -->
+        <dependency>
+            <groupId>org.dhatim</groupId>
+            <artifactId>fastexcel</artifactId>
+            <version>0.20.2</version>
+        </dependency>
     </dependencies>
 
     <build>
@@ -88,12 +105,4 @@
             </plugin>
         </plugins>
     </build>
-
-    <dependency>
-        <groupId>io.minio</groupId>
-        <artifactId>minio</artifactId>
-        <version>8.5.17</version>
-    </dependency>
-
-
 </project>

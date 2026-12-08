@@ -17,7 +17,12 @@ export const appRoutes: Routes = [
             { path: 'documentation', data: { title: 'Documentation', breadcrumb: 'Documentation' }, component: Documentation },
             { path: 'category', loadChildren: () => import('./app/pages/category/category.route') },
             { path: 'product', loadChildren: () => import('./app/pages/product/product.route') },
-            { path: 'explore', loadChildren: () => import('./app/pages/explore/explore.route') }
+            { path: 'explore', loadChildren: () => import('./app/pages/explore/explore.route') },
+            { path: 'report', loadChildren: () => import('./app/pages/report/report.route') },
+            { path: 'sale', loadChildren: () => import('./app/pages/sale/sale.route') },
+            { path: 'order', loadChildren: () => import('./app/pages/order/order.route') },
+            { path: 'import-receipt', loadChildren: () => import('./app/pages/import-receipt/import-receipt.route') },
+            { path: 'stock-adjustment', loadChildren: () => import('./app/pages/stock-adjustment/stock-adjustment.route') }
         ]
     },
     { path: 'landing', component: Landing },

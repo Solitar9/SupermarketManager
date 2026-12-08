@@ -6,14 +6,15 @@ import com.src.Entity.OrderItem;
 import com.src.Entity.Product;
 
 public class OrderItemRepository extends BaseRepository<OrderItem> {
+
     public OrderItemRepository(SpDbContext db) {
         super(db, OrderItem.class);
     }
 
-    //Truy vấn kiểm tra xem có dòng đơn hàng nào chứa sản phẩm đã cho hay không
-    public boolean isProductExistInOrder(Product product) {
+    // Mặt hàng đã nằm trong chứng từ nào chưa
+    public boolean existsByProduct(Product product) {
         return db.entityManager()
-                .createQuery("SELECT COUNT(o) FROM OrderItem o WHERE o.product = :product", Long.class)
+                .createQuery("SELECT COUNT(i) FROM OrderItem i WHERE i.product = :product", Long.class)
                 .setParameter("product", product)
                 .getSingleResult() > 0;
     }

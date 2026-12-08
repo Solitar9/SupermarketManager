@@ -4,10 +4,9 @@ public class ProductImageResponseDto {
     private Long id;
     private String objectKey;
     private Integer sortOrder;
-    // Đã thêm: link xem ảnh, có hạn nên tạo mới mỗi lần trả về
+    // Link xem ảnh, có hạn nên tạo mới mỗi lần trả về
     private String url;
 
-    // Đã thêm: getter, setter cho url
     public String getUrl() {
         return url;
     }

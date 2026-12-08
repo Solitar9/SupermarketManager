@@ -7,9 +7,9 @@ import { IBaseResponse } from '@/shared/models/request-paging.base.models';
 import { Component, inject, input, output } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { formatPrice, statusText } from './product.utils';
+import { formatPrice, PRODUCT_TAGS, statusText, stockTagClass, toTags } from './product.utils';
 
-// Ngăn kéo chi tiết + dialog thêm/sửa mặt hàng, dùng chung cho trang Mặt hàng và trang Khám phá
+// Popup chi tiết + dialog thêm/sửa mặt hàng, dùng chung cho trang Mặt hàng và trang Khám phá
 @Component({
     selector: 'app-product-dialogs',
     imports: [...SharedImports],
@@ -29,10 +29,13 @@ export class ProductDialogs extends BaseComponent {
     // Hàm định dạng dùng trực tiếp trong template
     readonly formatPrice = formatPrice;
     readonly statusText = statusText;
+    readonly stockTagClass = stockTagClass;
+    readonly toTags = toTags;
+    readonly PRODUCT_TAGS = PRODUCT_TAGS;
 
-    detailVisible = false; // hiện/ẩn ngăn kéo chi tiết
+    detailVisible = false; // hiện/ẩn popup chi tiết
     detail: ProductDetail | null = null;
-    selectedImageIndex = 0; // ảnh đang xem lớn trong ngăn kéo
+    selectedImageIndex = 0; // ảnh đang xem lớn trong popup chi tiết
 
     formVisible = false; // hiện/ẩn dialog thêm/sửa
     formTitle = '';
@@ -48,19 +51,20 @@ export class ProductDialogs extends BaseComponent {
     // Khởi tạo form mặt hàng và câu thông báo lỗi tương ứng
     buildForm() {
         this.form = new FormGroup({
-            code: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-            name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+            code: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(50)] }),
+            name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)] }),
             categoryId: new FormControl<number | null>(null, [Validators.required]),
-            price: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
-            unit: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+            price: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
+            unit: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(20)] }),
+            tags: new FormControl<string[]>([], { nonNullable: true }),
             active: new FormControl(true, { nonNullable: true })
         });
         this.ValidationMessages = {
-            code: { required: 'Vui lòng nhập mã mặt hàng' },
-            name: { required: 'Vui lòng nhập tên mặt hàng' },
+            code: { required: 'Vui lòng nhập mã mặt hàng', pattern: 'Mã mặt hàng không được để trống', maxlength: 'Mã mặt hàng tối đa 50 ký tự' },
+            name: { required: 'Vui lòng nhập tên mặt hàng', pattern: 'Tên mặt hàng không được để trống', maxlength: 'Tên mặt hàng tối đa 200 ký tự' },
             categoryId: { required: 'Vui lòng chọn danh mục' },
-            price: { required: 'Vui lòng nhập giá bán', min: 'Giá bán không được âm' },
-            unit: { required: 'Vui lòng nhập đơn vị tính' }
+            price: { required: 'Vui lòng nhập giá bán', min: 'Giá bán phải lớn hơn 0' },
+            unit: { required: 'Vui lòng nhập đơn vị tính', pattern: 'Đơn vị tính không được để trống', maxlength: 'Đơn vị tính tối đa 20 ký tự' }
         };
     }
 
@@ -68,14 +72,14 @@ export class ProductDialogs extends BaseComponent {
     openAdd(categoryId: number | null) {
         this.editingId = null;
         this.formTitle = 'Thêm mặt hàng';
-        this.form.reset({ code: '', name: '', categoryId, price: null, unit: '', active: true });
+        this.form.reset({ code: '', name: '', categoryId, price: null, unit: '', tags: [], active: true });
         this.form.get('code')?.enable();
         this.formImages = [];
         this.deletedImageIds = [];
         this.formVisible = true;
     }
 
-    // Trang gọi để xem chi tiết: gọi GET /{id} lấy dữ liệu và link ảnh còn hạn rồi mở ngăn kéo
+    // Trang gọi để xem chi tiết: gọi GET /{id} lấy dữ liệu và link ảnh còn hạn rồi mở popup chi tiết
     openDetail(id: number) {
         this.loading = true;
 
@@ -97,7 +101,20 @@ export class ProductDialogs extends BaseComponent {
             });
     }
 
-    // Chọn ảnh nhỏ để xem lớn trong ngăn kéo
+    // Trang gọi để cập nhật từ bảng: lấy chi tiết (có link ảnh) rồi mở thẳng form sửa
+    openUpdate(id: number) {
+        this._productService.findById(id).subscribe({
+            next: (res) => {
+                if (!this.isResponseSucceed(res)) return;
+                this.openEditForm({ ...res.data, images: [...res.data.images].sort((a, b) => a.sortOrder - b.sortOrder) });
+            },
+            error: (resErr) => {
+                this.messageHttpError(resErr);
+            }
+        });
+    }
+
+    // Chọn ảnh nhỏ để xem lớn trong popup chi tiết
     onSelectImage(index: number) {
         this.selectedImageIndex = index;
     }
@@ -107,7 +124,7 @@ export class ProductDialogs extends BaseComponent {
         return this.categories().find((c) => c.id === categoryId)?.name ?? '';
     }
 
-    // Bấm "Sửa mặt hàng" trong ngăn kéo: đóng ngăn kéo rồi mở form sửa
+    // Bấm "Cập nhật" trong popup chi tiết: đóng popup chi tiết rồi mở form sửa
     onEditDetail() {
         if (!this.detail) return;
         const detail = this.detail;
@@ -118,13 +135,14 @@ export class ProductDialogs extends BaseComponent {
     // Đổ chi tiết mặt hàng vào form, mã hàng chỉ đọc, ảnh cũ xếp theo sortOrder
     openEditForm(detail: ProductDetail) {
         this.editingId = detail.id;
-        this.formTitle = 'Sửa mặt hàng';
+        this.formTitle = 'Cập nhật mặt hàng';
         this.form.reset({
             code: detail.code,
             name: detail.name,
             categoryId: detail.categoryId,
             price: detail.price,
             unit: detail.unit,
+            tags: detail.tags,
             active: detail.active
         });
         this.form.get('code')?.disable();
@@ -138,9 +156,11 @@ export class ProductDialogs extends BaseComponent {
         const input = event.target as HTMLInputElement;
         const files = Array.from(input.files ?? []);
         input.value = ''; // cho phép chọn lại đúng file vừa chọn
+        // Giữ danh sách của form đang mở: đọc ảnh chậm mà mở form khác thì ảnh không lọt sang
+        const images = this.formImages;
 
         for (const file of files) {
-            if (this.formImages.length >= this.MAX_IMAGES) {
+            if (images.length >= this.MAX_IMAGES) {
                 this.messageWarning(`Mỗi mặt hàng tối đa ${this.MAX_IMAGES} ảnh`);
                 break;
             }
@@ -155,7 +175,7 @@ export class ProductDialogs extends BaseComponent {
 
             try {
                 const dataUrl = await this.readFileAsDataUrl(file);
-                this.formImages.push({
+                images.push({
                     id: null,
                     previewUrl: dataUrl,
                     // BE nhận Base64 thuần, nên cắt bỏ tiền tố "data:...;base64,"
@@ -202,6 +222,7 @@ export class ProductDialogs extends BaseComponent {
                 categoryId: value.categoryId,
                 price: value.price,
                 unit: value.unit.trim(),
+                tags: value.tags,
                 images: newImages
             };
             request$ = this._productService.create(body);
@@ -211,6 +232,7 @@ export class ProductDialogs extends BaseComponent {
                 categoryId: value.categoryId,
                 price: value.price,
                 unit: value.unit.trim(),
+                tags: value.tags,
                 active: value.active,
                 images: newImages,
                 deletedImageIds: this.deletedImageIds
@@ -237,17 +259,21 @@ export class ProductDialogs extends BaseComponent {
             });
     }
 
-    // Bấm "Xoá" trong ngăn kéo: hỏi xác nhận rồi mới xoá
+    // Bấm "Xoá" trong popup chi tiết: hỏi xác nhận rồi mới xoá
     onDeleteDetail() {
         if (!this.detail) return;
-        const detail = this.detail;
+        this.confirmRemove(this.detail.id, this.detail.name);
+    }
+
+    // Hỏi xác nhận rồi xoá, dùng cho popup chi tiết và menu thao tác của bảng
+    confirmRemove(id: number, name: string) {
         this.confirmDelete(
-            { header: 'Xác nhận xoá', message: `Bạn có chắc muốn xoá mặt hàng "${detail.name}"?` },
-            () => this.deleteProduct(detail.id)
+            { header: 'Xác nhận xoá', message: `Bạn có chắc muốn xoá mặt hàng "${name}"? Mặt hàng đã có phiếu nhập, đơn hàng hoặc điều chỉnh kho sẽ chuyển sang ngừng kinh doanh.` },
+            () => this.deleteProduct(id)
         );
     }
 
-    // Gọi API xoá mặt hàng, BE báo lỗi thì hiện đúng thông báo của BE, thành công thì đóng ngăn kéo và báo trang
+    // Gọi API xoá mặt hàng, BE báo lỗi thì hiện đúng thông báo của BE, thành công thì đóng popup chi tiết và báo trang
     deleteProduct(id: number) {
         this.loading = true;
 
@@ -255,7 +281,7 @@ export class ProductDialogs extends BaseComponent {
             .delete(id)
             .subscribe({
                 next: (res) => {
-                    if (!this.isResponseSucceed(res, true, 'Xoá mặt hàng thành công')) return;
+                    if (!this.isResponseSucceed(res, true, 'Đã xoá hoặc ngừng kinh doanh mặt hàng')) return;
                     this.detailVisible = false;
                     this.detail = null;
                     this.changed.emit('deleted');

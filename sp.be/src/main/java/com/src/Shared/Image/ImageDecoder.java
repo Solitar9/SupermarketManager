@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
-// Đã thêm: kiểm tra và giải mã ảnh Base64, service nào nhận ảnh cũng gọi ImageDecoder.decode(...)
+// Kiểm tra và giải mã ảnh Base64, service nào nhận ảnh cũng gọi ImageDecoder.decode(...)
 public final class ImageDecoder {
 
     private ImageDecoder() {
@@ -24,17 +24,17 @@ public final class ImageDecoder {
         for (ImageRequestDto image : images) {
             if (image == null || image.getData() == null || image.getContentType() == null
                     || !AppConstants.IMAGE_EXTENSIONS.containsKey(image.getContentType())) {
-                throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Chỉ nhận ảnh JPEG, PNG hoặc WEBP");
+                throw new UserFriendlyException(ErrorCodes.IMAGE_TYPE_INVALID);
             }
             byte[] content;
             try {
                 // FE có thể gửi dạng "data:image/png;base64,xxxx" nên chỉ lấy phần sau dấu phẩy
                 content = Base64.getDecoder().decode(image.getData().substring(image.getData().indexOf(',') + 1));
             } catch (IllegalArgumentException e) {
-                throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Dữ liệu ảnh không đúng định dạng Base64");
+                throw new UserFriendlyException(ErrorCodes.IMAGE_BASE64_INVALID);
             }
             if (content.length == 0 || content.length > AppConstants.MAX_IMAGE_SIZE) {
-                throw new UserFriendlyException(ErrorCodes.BAD_REQUEST, "Ảnh không được rỗng và không quá 5 MB");
+                throw new UserFriendlyException(ErrorCodes.IMAGE_SIZE_INVALID);
             }
             files.add(new FileRequest(image.getFileName(), image.getContentType(), content.length, new ByteArrayInputStream(content)));
         }

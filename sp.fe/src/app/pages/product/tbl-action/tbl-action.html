@@ -1,3 +1,4 @@
-<div class="flex items-center justify-center gap-1">
-    <p-button icon="pi pi-eye" severity="info" [rounded]="true" [text]="true" pTooltip="Xem chi tiết" (onClick)="onView()" />
+<div class="flex items-center justify-center">
+    <p-button icon="pi pi-cog" title="Thao tác" (onClick)="menu.toggle($event)" />
+    <p-menu #menu [model]="menuItems" [popup]="true" appendTo="body" />
 </div>

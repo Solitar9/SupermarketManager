@@ -24,6 +24,10 @@ export class ProductService {
             params = params.set('active', query.active);
         }
 
+        if (query.tag) {
+            params = params.set('tag', query.tag);
+        }
+
         return this.http.get<IBaseResponsePaging<Product>>(this.api, { params });
     }
 
@@ -40,6 +44,11 @@ export class ProductService {
     // PUT /api/products/{id}: sửa mặt hàng, images là ảnh thêm mới, deletedImageIds là id ảnh cần xoá
     update(id: number, body: UpdateProductRequest) {
         return this.http.put<IBaseResponseWithData<UpdateProductResponse>>(`${this.api}/${id}`, body);
+    }
+
+    // PUT /api/products/{id}/discount: đặt phần trăm giảm giá, 0 là bỏ giảm
+    updateDiscount(id: number, discountPercent: number) {
+        return this.http.put<IBaseResponseWithData<ProductDetail>>(`${this.api}/${id}/discount`, { discountPercent });
     }
 
     // DELETE /api/products/{id}: xoá mặt hàng theo id
