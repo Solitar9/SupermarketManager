@@ -17,6 +17,9 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.logging.Logger;
 
@@ -64,6 +67,16 @@ public class SepayGateway implements PaymentGateway {
                 LOG.warning("SePay trả về HTTP " + response.statusCode());
                 throw new UserFriendlyException(ErrorCodes.PAYMENT_GATEWAY_ERROR);
             }
+            // Máy chạy app có thể sai giờ: tính độ lệch với giờ SePay (header Date) rồi dời khung thời gian theo.
+            // Máy đúng giờ thì độ lệch gần 0 nên không đổi gì. Không có header thì giữ nguyên khung
+            Duration offset = response.headers().firstValue("Date")
+                    .map(date -> Duration.between(LocalDateTime.now(),
+                            ZonedDateTime.parse(date, DateTimeFormatter.RFC_1123_DATE_TIME)
+                                    .withZoneSameInstant(ZoneId.of("Asia/Ho_Chi_Minh"))
+                                    .toLocalDateTime()))
+                    .orElse(Duration.ZERO);
+            LocalDateTime start = from.plus(offset);
+            LocalDateTime end = to.plus(offset);
             BigDecimal total = BigDecimal.ZERO;
             for (JsonElement element : JsonParser.parseString(response.body()).getAsJsonObject().getAsJsonArray("data")) {
                 JsonObject transaction = element.getAsJsonObject();
@@ -73,7 +86,7 @@ public class SepayGateway implements PaymentGateway {
                 String account = transaction.get("account_number").getAsString();
                 if ((account.equals(accountNumber) || account.equals(vaNumber))
                         && content.contains(transferCode)
-                        && !time.isBefore(from) && !time.isAfter(to)) {
+                        && !time.isBefore(start) && !time.isAfter(end)) {
                     total = total.add(transaction.get("amount_in").getAsBigDecimal());
                 }
             }
