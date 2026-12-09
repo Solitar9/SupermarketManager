@@ -65,7 +65,6 @@ public final class ErrorMessages {
             Map.entry(ErrorCodes.IMAGE_BASE64_INVALID, "Dữ liệu ảnh không đúng định dạng Base64"),
             Map.entry(ErrorCodes.IMAGE_SIZE_INVALID, "Ảnh không được rỗng và không quá 5 MB"),
             Map.entry(ErrorCodes.REPORT_RANGE_TOO_LONG, "Chỉ xem báo cáo tối đa 1 năm mỗi lần"),
-            Map.entry(ErrorCodes.FILE_URL_FAILED, "Không tạo được link xem file"),
             Map.entry(ErrorCodes.FILE_UPLOAD_FAILED, "Không tải được file lên, vui lòng thử lại"));
 
     private ErrorMessages() {

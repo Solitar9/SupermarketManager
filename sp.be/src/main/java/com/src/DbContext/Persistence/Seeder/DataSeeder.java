@@ -1,6 +1,7 @@
 package com.src.DbContext.Persistence.Seeder;
 
 import com.src.DbContext.Persistence.Db.SpDbContext;
+import com.src.Exception.UserFriendlyException;
 import com.src.External.Storage.Interface.StorageService;
 import com.src.Shared.Config.AppConfig;
 import com.src.Shared.HttpRequest.File.FileRequest;
@@ -59,17 +60,22 @@ public class DataSeeder {
                     List<String> productKeys = db.entityManager()
                             .createQuery("SELECT i.objectKey FROM ProductImage i", String.class)
                             .getResultList();
-                    for (String key : java.util.stream.Stream.concat(keys.stream(), productKeys.stream()).toList()) {
-                        try (InputStream image = DataSeeder.class.getClassLoader().getResourceAsStream(IMAGE_ROOT + key)) {
-                            if (image == null) {
-                                LOG.warning("Thiếu ảnh mẫu: " + key);
-                                continue;
+                    // Tải ảnh lỗi (vd máy sai giờ) thì dừng tải nhưng vẫn giữ dữ liệu, ảnh dùng bản đã có trên MinIO
+                    try {
+                        for (String key : java.util.stream.Stream.concat(keys.stream(), productKeys.stream()).toList()) {
+                            try (InputStream image = DataSeeder.class.getClassLoader().getResourceAsStream(IMAGE_ROOT + key)) {
+                                if (image == null) {
+                                    LOG.warning("Thiếu ảnh mẫu: " + key);
+                                    continue;
+                                }
+                                byte[] content = image.readAllBytes();
+                                storageService.put(key, new FileRequest(key, "image/jpeg", content.length, new ByteArrayInputStream(content)));
                             }
-                            byte[] content = image.readAllBytes();
-                            storageService.put(key, new FileRequest(key, "image/jpeg", content.length, new ByteArrayInputStream(content)));
                         }
+                    } catch (UserFriendlyException e) {
+                        LOG.warning("Không tải được ảnh mẫu lên MinIO, bỏ qua bước tải ảnh");
                     }
-                    LOG.info("Đã nạp dữ liệu hàng hoá ban đầu, số ảnh: " + (keys.size() + productKeys.size()));
+                    LOG.info("Đã nạp dữ liệu hàng hoá ban đầu");
                 } catch (IOException e) {
                     throw new UncheckedIOException(e);
                 }

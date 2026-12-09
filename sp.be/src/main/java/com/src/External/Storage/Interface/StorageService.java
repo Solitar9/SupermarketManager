@@ -12,7 +12,7 @@ public interface StorageService {
     // Lưu file đúng key cho trước, tạo bucket nếu chưa có (dùng khi nạp dữ liệu ban đầu)
     void put(String key, FileRequest file);
 
-    // Tạo link xem file từ key. Link có hạn nên mỗi lần trả dữ liệu thì tạo mới, không lưu vào CSDL
+    // Tạo link xem file từ key. CSDL không lưu link, đổi server lưu trữ chỉ cần đổi cấu hình
     String getUrl(String key);
 
     // Xoá file theo key

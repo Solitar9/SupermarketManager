@@ -21,7 +21,6 @@ public final class AppConstants {
     // Ảnh sản phẩm
     public static final long MAX_IMAGE_SIZE = 5L * 1024 * 1024;
     public static final int MAX_IMAGES_PER_PRODUCT = 5;
-    public static final Duration PRESIGNED_URL_TTL = Duration.ofHours(1);
     public static final String CATEGORY_IMAGE_FOLDER = "categories";
     public static final String PRODUCT_IMAGE_FOLDER = "products";
     public static final Map<String, String> IMAGE_EXTENSIONS = Map.of(

@@ -9,16 +9,13 @@ import com.src.Shared.HttpRequest.File.FileRequest;
 import io.minio.BucketExistsArgs;
 import io.minio.errors.ErrorResponseException;
 import io.minio.MakeBucketArgs;
-import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
-import io.minio.http.Method;
 import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -103,17 +100,8 @@ public class MinioStorageService implements StorageService {
 
     @Override
     public String getUrl(String key) {
-        try {
-            return client.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
-                    .method(Method.GET)
-                    .bucket(bucket)
-                    .object(key)
-                    .expiry((int) AppConstants.PRESIGNED_URL_TTL.toSeconds(), TimeUnit.SECONDS)
-                    .build());
-        } catch (Exception e) {
-            LOG.log(Level.SEVERE, "getUrl, key = " + key, e);
-            throw new UserFriendlyException(ErrorCodes.FILE_URL_FAILED);
-        }
+        // Link công khai endpoint/bucket/key: không ký nên không phụ thuộc giờ máy. Bucket phải cho phép đọc công khai
+        return AppConfig.get("minio.endpoint") + "/" + bucket + "/" + key;
     }
 
     @Override

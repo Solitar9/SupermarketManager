@@ -83,7 +83,6 @@ public final class ErrorCodes {
     public static final int REPORT_RANGE_TOO_LONG = 1802;
 
     // Kho lưu file (trùng mã HTTP lỗi phía server)
-    public static final int FILE_URL_FAILED = 502;
     public static final int FILE_UPLOAD_FAILED = 507;
 
     private ErrorCodes() {
