@@ -1,10 +1,8 @@
 package com.src.Shared.Constant;
 
-// trạng thái đặt hàng
-
+// Vòng đời đơn hàng: PENDING -> PAID hoặc CANCELLED
 public enum OrderStatus {
     PENDING,
-    SUCCESS,
-    FAILED,
+    PAID,
     CANCELLED
 }

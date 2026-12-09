@@ -1,5 +1,17 @@
 package com.src.Entity;
 
+import org.hibernate.annotations.ColumnDefault;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import com.src.Shared.Constant.ProductTag;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import com.src.Entity.Base.BaseEntity;
 import com.src.Shared.Constant.DbSchemas;
 import jakarta.persistence.Column;
@@ -25,7 +37,7 @@ public class Product extends BaseEntity {
     private String code;
 
     // Tên hiển thị của mặt hàng
-    @Column(length = 100, nullable = false)
+    @Column(length = 200, nullable = false)
     private String name;
 
     // Danh mục chứa mặt hàng (trỏ tới catalog.categories).
@@ -48,6 +60,15 @@ public class Product extends BaseEntity {
     // Trạng thái kinh doanh (dùng để xoá mềm thay vì xoá cứng khỏi CSDL)
     @Column(nullable = false)
     private boolean active = true;
+
+    // Tag của mặt hàng, lưu ở bảng catalog.product_tags. Tải kèm mặt hàng để dùng được ngoài transaction
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "product_tags", schema = DbSchemas.CATALOG, joinColumns = @JoinColumn(name = "productId"))
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    @BatchSize(size = 100)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tag", nullable = false, length = 20)
+    private Set<ProductTag> tags = new HashSet<>();
 
     public String getCode() {
         return code;
@@ -103,5 +124,33 @@ public class Product extends BaseEntity {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public Set<ProductTag> getTags() {
+        return tags;
+    }
+
+    // Thay toàn bộ tag, giữ nguyên collection mà Hibernate đang theo dõi
+    public void replaceTags(Set<ProductTag> newTags) {
+        tags.clear();
+        tags.addAll(newTags);
+    }
+
+    // Tên các tag theo thứ tự khai báo trong enum, dùng cho response
+    public List<String> getTagNames() {
+        return tags.stream().sorted().map(Enum::name).toList();
+    }
+
+    // Phần trăm đang giảm giá do chủ tiệm duyệt, 0 là không giảm
+    @ColumnDefault("0")
+    @Column(nullable = false)
+    private int discountPercent = 0;
+
+    public int getDiscountPercent() {
+        return discountPercent;
+    }
+
+    public void setDiscountPercent(int discountPercent) {
+        this.discountPercent = discountPercent;
     }
 }

@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public class CreateProductRequestDto {
+    // BEST_SELLER, NEW, PROMOTION, FEATURED
+    private List<String> tags;
     private String code;
     private String name;
     private Long categoryId;
@@ -13,10 +15,9 @@ public class CreateProductRequestDto {
     private String unit;
     private int stockQuantity = 0;
     private boolean active = true;
-    // Đã thêm: ảnh của mặt hàng, không bắt buộc, ảnh đầu tiên làm ảnh đại diện
+    // Ảnh của mặt hàng, không bắt buộc, ảnh đầu tiên làm ảnh đại diện
     private List<ImageRequestDto> images;
 
-    // Đã thêm: getter, setter cho images
     public List<ImageRequestDto> getImages() {
         return images;
     }
@@ -59,4 +60,11 @@ public class CreateProductRequestDto {
         this.unit = unit;
     }
 
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
+    }
 }

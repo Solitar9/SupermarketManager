@@ -41,10 +41,6 @@ public class Order extends BaseEntity {
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
-    // Người tạo đơn hàng (kế thừa audit từ BaseEntity nếu có, giữ rõ quan hệ nếu bảng có cột createdById)
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "createdById", nullable = false)
-    private User createdBy;
 
     // Thời điểm đơn hàng được thanh toán
     @Column

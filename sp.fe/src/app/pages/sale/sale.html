@@ -1,0 +1,158 @@
+<div class="card">
+    <div class="flex flex-row justify-between items-center mb-4">
+        <div class="font-semibold text-xl uppercase">Bán tại quầy</div>
+        <small class="text-muted-color hidden md:block">F2: tìm hàng · Enter: thêm món đầu tiên · F9: thu tiền</small>
+    </div>
+
+    <app-breadcrumb [home]="home" [items]="breadcrumbs" />
+
+    <div class="flex flex-wrap items-start gap-4 mt-4">
+        <section class="flex flex-col gap-3 flex-[999_1_420px] min-w-0">
+            <p-iconfield>
+                <p-inputicon class="pi pi-search" />
+                <input #search pInputText type="text" autofocus placeholder="Tìm theo mã, tên mặt hàng (không cần dấu)" class="w-full text-lg" [(ngModel)]="keyword" (keydown.enter)="onSearchEnter()" />
+            </p-iconfield>
+
+            <div class="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2" role="group" aria-label="Danh mục">
+                @for (c of categoryTabs; track c.id) {
+                    <button
+                        type="button"
+                        class="flex items-center gap-3 rounded-2xl border p-2 pr-3 text-left cursor-pointer transition-all"
+                        [ngClass]="isSelected(c.id) ? 'bg-primary text-primary-contrast border-primary shadow-md' : 'bg-surface-0 dark:bg-surface-900 text-color border-surface hover:border-primary hover:shadow-sm'"
+                        [attr.aria-pressed]="isSelected(c.id)"
+                        (click)="selectCategory(c.id)"
+                    >
+                        <span class="shrink-0 flex items-center justify-center w-12 h-12 rounded-full overflow-hidden ring-2 ring-white/70" [ngClass]="isSelected(c.id) ? 'bg-white' : 'bg-surface-100 dark:bg-surface-800'">
+                            @if (c.imageUrl) {
+                                <img [src]="c.imageUrl" alt="" class="w-full h-full object-cover" />
+                            } @else {
+                                <i class="pi text-xl!" [ngClass]="[c.id === null ? 'pi-th-large' : 'pi-tag', isSelected(c.id) ? 'text-surface-700' : 'text-muted-color']"></i>
+                            }
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block font-semibold leading-tight truncate" [title]="c.name">{{ c.name }}</span>
+                            <span class="block text-xs opacity-75">{{ c.count }} món</span>
+                        </span>
+                    </button>
+                }
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(145px,1fr))] gap-3 content-start max-h-[calc(100vh-27rem)] min-h-96 overflow-y-auto">
+                @for (p of filteredProducts; track p.id) {
+                    <button
+                        type="button"
+                        class="relative border rounded-xl bg-transparent p-2 flex flex-col gap-1 text-left cursor-pointer hover:shadow-md text-color disabled:opacity-50 disabled:cursor-not-allowed"
+                        [ngClass]="quantityInCart(p.id) ? 'border-primary' : 'border-surface'"
+                        [disabled]="p.stockQuantity <= 0"
+                        (click)="onPick(p)"
+                    >
+                        @if (quantityInCart(p.id); as picked) {
+                            <span class="absolute top-1 right-1 min-w-7 h-7 px-2 rounded-full bg-primary text-primary-contrast font-bold flex items-center justify-center">{{ picked }}</span>
+                        }
+                        <span class="flex items-center justify-center h-36 rounded-lg overflow-hidden bg-white">
+                            @if (p.thumbnailUrl) {
+                                <img [src]="p.thumbnailUrl" alt="" class="w-full h-full object-contain" />
+                            } @else {
+                                <i class="pi pi-box text-4xl! text-surface-400"></i>
+                            }
+                        </span>
+                        <span class="font-medium leading-snug min-h-10">{{ p.name }}</span>
+                        <span class="flex items-baseline gap-2">
+                            <strong class="text-primary text-lg">{{ formatPrice(p.salePrice) }}</strong>
+                            @if (p.discountPercent > 0) {
+                                <span class="text-xs line-through text-muted-color">{{ formatPrice(p.price) }}</span>
+                            }
+                        </span>
+                        <span class="self-start text-xs font-bold rounded-md px-2 py-0.5" [ngClass]="stockTagClass(p.stockQuantity)">Còn {{ p.stockQuantity }} {{ p.unit }}</span>
+                        @if (isExpired(p.nearestExpiry)) {
+                            <span class="self-start text-xs font-bold rounded-md px-2 py-0.5 bg-red-600 text-white">Có lô đã quá hạn</span>
+                        }
+                    </button>
+                } @empty {
+                    <div class="col-span-full py-12 text-center text-muted-color">{{ loading ? 'Đang tải...' : 'Không có mặt hàng phù hợp' }}</div>
+                }
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-3 flex-[1_1_360px] min-w-0 border border-surface rounded-xl p-4 xl:sticky xl:top-24">
+            <div class="flex justify-between items-center">
+                <strong class="text-lg">Giỏ hàng ({{ itemCount }})</strong>
+                <p-button label="Xóa hết" severity="secondary" [text]="true" [disabled]="cart.length === 0" (onClick)="clearCart()" />
+            </div>
+
+            @if (expiredLines.length > 0) {
+                <div class="rounded-lg bg-red-600 text-white p-3 font-medium">
+                    <i class="pi pi-exclamation-triangle mr-2"></i>Còn lô quá hạn:
+                    @for (line of expiredLines; track line.product.id) {
+                        <strong>{{ line.product.name }}{{ $last ? '' : ', ' }}</strong>
+                    }
+                    . Xem hạn trên bao bì trước khi giao.
+                </div>
+            }
+
+            <!-- Danh sách cuộn riêng để tổng tiền và nút thu tiền luôn nhìn thấy -->
+            <div class="flex flex-col max-h-[30vh] overflow-y-auto">
+                @for (line of cart; track line.product.id; let i = $index) {
+                    <div class="flex items-center gap-2 border-b border-surface py-2">
+                        <div class="flex-1 min-w-0">
+                            <div class="font-medium leading-snug">{{ line.product.name }}</div>
+                            <div class="text-sm text-muted-color">{{ formatPrice(line.product.salePrice) }} / {{ line.product.unit }}</div>
+                        </div>
+                        <p-button icon="pi pi-minus" severity="secondary" [outlined]="true" ariaLabel="Bớt 1" (onClick)="changeQuantity(i, -1)" />
+                        <input type="number" min="1" [max]="line.product.stockQuantity" [(ngModel)]="line.quantity" [attr.aria-label]="'Số lượng ' + line.product.name" class="w-14 text-center text-lg font-semibold bg-transparent text-color border border-surface rounded-md py-1" />
+                        <p-button icon="pi pi-plus" severity="secondary" [outlined]="true" ariaLabel="Thêm 1" (onClick)="changeQuantity(i, 1)" />
+                        <strong class="w-24 text-right">{{ formatPrice(line.product.salePrice * (line.quantity || 0)) }}</strong>
+                    </div>
+                } @empty {
+                    <div class="py-8 text-center text-muted-color">Chọn danh mục rồi bấm vào mặt hàng</div>
+                }
+            </div>
+
+            <div class="flex justify-between items-baseline">
+                <span class="text-xl">Tổng tiền</span>
+                <strong class="text-primary text-3xl">{{ formatPrice(total) }}</strong>
+            </div>
+
+            <p-selectbutton [options]="METHODS" [(ngModel)]="method" optionLabel="label" optionValue="value" [allowEmpty]="false" styleClass="w-full [&>*]:flex-1" />
+
+            @if (method === 'CASH') {
+                <div class="flex flex-col gap-2">
+                    <label class="font-medium">Tiền khách đưa (bỏ trống là đưa vừa đủ)</label>
+                    <p-inputnumber [(ngModel)]="receivedAmount" [min]="0" locale="vi-VN" styleClass="w-full" inputStyleClass="w-full text-right text-xl" />
+                    <div class="flex flex-wrap gap-2">
+                        @for (note of cashSuggestions; track note) {
+                            <p-button [label]="formatPrice(note)" severity="secondary" [outlined]="receivedAmount !== note" (onClick)="receivedAmount = note" />
+                        }
+                    </div>
+                </div>
+
+                @if (receivedAmount !== null) {
+                    <div class="flex justify-between items-baseline">
+                        <span class="text-xl">{{ change < 0 ? 'Còn thiếu' : 'Tiền thối' }}</span>
+                        <strong class="text-2xl" [ngClass]="change < 0 ? 'text-red-500' : 'text-green-600'">{{ formatPrice(change < 0 ? -change : change) }}</strong>
+                    </div>
+                }
+            } @else {
+                <div class="text-muted-color">Máy hiện mã QR đúng số tiền và tự báo loa khi tiền về.</div>
+            }
+
+            <p-button [label]="method === 'CASH' ? 'Thu tiền (F9)' : 'Tạo mã QR (F9)'" [icon]="method === 'CASH' ? 'pi pi-wallet' : 'pi pi-qrcode'" size="large" styleClass="w-full" [disabled]="cart.length === 0" [loading]="saving" (onClick)="onCheckout(true)" />
+            <p-button label="Lưu đơn, thanh toán sau" severity="secondary" [text]="true" styleClass="w-full" [disabled]="cart.length === 0 || saving" (onClick)="onCheckout(false)" />
+        </section>
+    </div>
+</div>
+
+<p-dialog header="Đã thanh toán" [(visible)]="paidVisible" [modal]="true" [draggable]="false" [style]="{ width: '26rem' }">
+    @if (paidOrder) {
+        <div class="flex flex-col gap-3">
+            <div class="flex justify-between"><span class="text-muted-color">Mã đơn</span><strong>{{ paidOrder.code }}</strong></div>
+            <div class="flex justify-between"><span class="text-muted-color">Tổng tiền</span><span>{{ formatPrice(paidOrder.totalAmount) }}</span></div>
+            <div class="flex justify-between"><span class="text-muted-color">Khách đưa</span><span>{{ formatPrice(paidOrder.payments[0]?.receivedAmount ?? 0) }}</span></div>
+            <div class="flex justify-between items-baseline"><span class="text-2xl">Tiền thối</span><strong class="text-primary text-4xl">{{ formatPrice(paidOrder.payments[0]?.changeAmount ?? 0) }}</strong></div>
+            <p-button label="Khách tiếp theo" size="large" styleClass="w-full" [autofocus]="true" (onClick)="nextCustomer()" />
+            <p-button label="Tải hoá đơn" icon="pi pi-download" severity="secondary" [text]="true" styleClass="w-full" (onClick)="onDownloadInvoice(paidOrder.id, paidOrder.code)" />
+        </div>
+    }
+</p-dialog>
+
+<app-transfer-dialog (closed)="loadProducts()" />

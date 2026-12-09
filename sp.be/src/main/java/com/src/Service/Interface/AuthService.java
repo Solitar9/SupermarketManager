@@ -3,8 +3,8 @@ package com.src.Service.Interface;
 import com.src.Dto.Request.Auth.ChangePasswordRequest;
 import com.src.Dto.Request.Auth.LoginRequest;
 import com.src.Dto.Request.Auth.UpdateProfileRequest;
-import com.src.Dto.Response.LoginResponse;
-import com.src.Dto.Response.UserResponse;
+import com.src.Dto.Response.Auth.LoginResponse;
+import com.src.Dto.Response.Auth.UserResponse;
 
 // Controller chỉ làm việc qua interface, không phụ thuộc trực tiếp vào lớp Impl
 public interface AuthService {

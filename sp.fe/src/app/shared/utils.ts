@@ -83,6 +83,29 @@ export class Utils {
         return result === 'NaN' ? '' : result;
     }
 
+    // Date của p-datepicker -> chuỗi yyyy-MM-dd theo giờ máy (toISOString sẽ lệch ngày vì đổi sang UTC)
+    public static toDateParam(date: Date | null | undefined): string | undefined {
+        if (!date) return undefined;
+        const month = `${date.getMonth() + 1}`.padStart(2, '0');
+        const day = `${date.getDate()}`.padStart(2, '0');
+        return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    // Bỏ các tham số rỗng trước khi đưa lên query string
+    public static toParams(query: object): Record<string, any> {
+        return Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined && value !== null && value !== ''));
+    }
+
+    // Lưu file nhận từ API xuống máy
+    public static downloadFile(file: Blob, fileName: string) {
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.click();
+        URL.revokeObjectURL(url);
+    }
+
     public static log(titleError: string, error?: any) {
         console.log(`%c ${titleError} `, 'background:black; color: red', error);
     }

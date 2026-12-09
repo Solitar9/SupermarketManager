@@ -3,14 +3,17 @@ import { ProductRow } from '@/models/product.models';
 import { CategoryService } from '@/services/category.service';
 import { ProductService } from '@/services/product.service';
 import { ProductDialogs } from '@/pages/product/product-dialogs';
-import { formatPrice, stockTagClass, toProductRow } from '@/pages/product/product.utils';
+import { formatPrice, isExpired, PRODUCT_TAGS, stockTagClass, toProductRow, toTags } from '@/pages/product/product.utils';
+import { Breadcrumb } from '@/shared/components/breadcrumb/breadcrumb';
 import { BaseComponent } from '@/shared/components/base/base-component';
 import { SharedImports } from '@/shared/import.shared';
 import { Component, inject, ViewChild } from '@angular/core';
+import { MenuItem } from 'primeng/api';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-explore',
-    imports: [...SharedImports, ProductDialogs],
+    imports: [...SharedImports, ProductDialogs, Breadcrumb],
     templateUrl: './explore.html'
 })
 export class ExplorePage extends BaseComponent {
@@ -33,14 +36,22 @@ export class ExplorePage extends BaseComponent {
     // Hàm định dạng dùng trực tiếp trong template
     readonly formatPrice = formatPrice;
     readonly stockTagClass = stockTagClass;
+    readonly toTags = toTags;
+    readonly isExpired = isExpired;
+    readonly PRODUCT_TAGS = PRODUCT_TAGS;
+
+    home: MenuItem = { icon: 'pi pi-home', routerLink: '/' };
+    breadcrumbs: MenuItem[] = [{ label: 'Hàng hoá' }, { label: 'Khám phá hàng hoá' }];
 
     categories: IGetCategory[] = [];
-    selectedCategoryId: number | null = null; // danh mục đang chọn
+    selectedCategoryId: number | null = null; // danh mục đang chọn, null là tất cả
+    selectedTag: string | null = null; // tag đang lọc, null là không lọc
     keyword = '';
     pageNumber = this.START_PAGE_NUMBER;
     products: ProductRow[] = [];
+    private productRequest?: Subscription; // lần tải mặt hàng đang chạy
 
-    // Khi mở trang: tải danh mục, danh mục đầu tiên được chọn sẵn rồi tải mặt hàng của nó
+    // Khi mở trang: tải danh mục rồi tải mặt hàng của tất cả danh mục
     override ngOnInit(): void {
         this.loadCategories();
     }
@@ -55,14 +66,14 @@ export class ExplorePage extends BaseComponent {
         return this.categories.find((c) => c.id === this.selectedCategoryId);
     }
 
-    // Tải toàn bộ danh mục (pageSize = -1), giữ danh mục đang chọn nếu còn, ngược lại chọn danh mục đầu tiên
+    // Tải toàn bộ danh mục (pageSize = -1), danh mục đang chọn không còn thì về "Tất cả"
     loadCategories() {
         this._categoryService.findPaging({ pageNumber: this.START_PAGE_NUMBER, pageSize: -1 }).subscribe({
             next: (res) => {
                 if (!this.isResponseSucceed(res)) return;
                 this.categories = res.data.items;
                 if (!this.selectedCategory) {
-                    this.selectedCategoryId = this.categories.length > 0 ? this.categories[0].id : null;
+                    this.selectedCategoryId = null;
                 }
                 this.loadProducts(true);
             },
@@ -74,22 +85,20 @@ export class ExplorePage extends BaseComponent {
 
     // Tải mặt hàng của danh mục đang chọn: reset = true thì về trang 1 và thay danh sách, ngược lại nối thêm trang kế
     loadProducts(reset: boolean) {
+        // Huỷ lần tải trước, tránh kết quả danh mục cũ về chậm đè lên danh mục đang chọn
+        this.productRequest?.unsubscribe();
         if (reset) {
             this.pageNumber = this.START_PAGE_NUMBER;
         }
-        if (this.selectedCategoryId === null) {
-            this.products = [];
-            this.totalRecords = 0;
-            return;
-        }
         this.loading = true;
 
-        this._productService
+        this.productRequest = this._productService
             .findPaging({
                 pageNumber: this.pageNumber,
                 pageSize: this.PAGE_SIZE,
                 keyword: this.keyword.trim(),
-                categoryId: this.selectedCategoryId
+                categoryId: this.selectedCategoryId,
+                tag: this.selectedTag
             })
             .subscribe({
                 next: (res) => {
@@ -105,10 +114,10 @@ export class ExplorePage extends BaseComponent {
                     this.revertPage(reset);
                     this.messageHttpError(resErr);
                 }
-            })
-            .add(() => {
-                this.loading = false;
             });
+        this.productRequest.add(() => {
+            this.loading = false;
+        });
     }
 
     // Tải trang kế bị lỗi thì trả pageNumber về trang trước để bấm "Xem thêm" lại được
@@ -119,9 +128,15 @@ export class ExplorePage extends BaseComponent {
     }
 
     // Bấm danh mục: gọi GET /api/products?categoryId=... và hiện mặt hàng của danh mục đó
-    onSelectCategory(category: IGetCategory) {
-        this.selectedCategoryId = category.id;
+    onSelectCategory(categoryId: number | null) {
+        this.selectedCategoryId = categoryId;
         this.keyword = '';
+        this.loadProducts(true);
+    }
+
+    // Bấm tag: lọc theo tag trong danh mục đang chọn
+    onSelectTag(tag: string | null) {
+        this.selectedTag = tag;
         this.loadProducts(true);
     }
 

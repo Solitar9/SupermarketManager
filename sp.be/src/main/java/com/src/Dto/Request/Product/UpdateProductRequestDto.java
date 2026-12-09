@@ -7,16 +7,18 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public class UpdateProductRequestDto {
+    // Không gửi thì giữ nguyên tag cũ
+    private List<String> tags;
     private String name;
     private BigDecimal price;
     private String unit;
     private Long categoryId;
-    private boolean active;
-    // Đã thêm: images là ảnh tải thêm, deletedImageIds là id các ảnh cần xoá. Không gửi thì giữ nguyên ảnh
+    // Không gửi thì giữ trạng thái cũ
+    private Boolean active;
+    // images là ảnh tải thêm, deletedImageIds là id các ảnh cần xoá. Không gửi thì giữ nguyên ảnh
     private List<ImageRequestDto> images;
     private List<Long> deletedImageIds;
 
-    // Đã thêm: getter, setter cho images và deletedImageIds
     public List<ImageRequestDto> getImages() {
         return images;
     }
@@ -59,10 +61,18 @@ public class UpdateProductRequestDto {
         this.categoryId = categoryId;
     }
 
-    public boolean getActive() {
+    public Boolean getActive() {
         return active;
     }
-    public void setActive(boolean active) {
+    public void setActive(Boolean active) {
         this.active = active;
+    }
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
     }
 }

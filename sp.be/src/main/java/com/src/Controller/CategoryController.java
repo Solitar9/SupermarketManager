@@ -9,20 +9,20 @@ import com.src.Service.Interface.CategoryService;
 
 public class CategoryController extends BaseController {
     public CategoryController(CategoryService categoryService, AuthFilter authFilter){
-        super("/category", authFilter);
+        super("/categories", authFilter);
 
 
-        //Post , thêm danh mục
+        // POST /api/categories: thêm danh mục
         post("",true, CreateCategoryRequestDto.class,
                 exchange -> categoryService.create(readBody(exchange, CreateCategoryRequestDto.class)));
 
-        //Lấy thông tin danh sách danh mục
+        // GET /api/categories: danh sách danh mục, tìm theo tên
         get("", true, GetPagingCategoryRequestDto.class,
                 exchange -> categoryService.findPaging(readQuery(exchange, GetPagingCategoryRequestDto.class)));
-        // GET : xem 1 danh mục.
+        // GET /api/categories/{id}: xem 1 danh mục
         get("/{id}", true, exchange -> categoryService.findById(pathParamLong(exchange, "id")));
 
-        //Delete, xóa danh mục theo id
+        // DELETE /api/categories/{id}: xoá danh mục không còn mặt hàng
         delete("/{id}", true, exchange -> {
             categoryService.deleteCategory(
                     pathParamLong(exchange, "id")
@@ -30,7 +30,7 @@ public class CategoryController extends BaseController {
 
             return null;
         });
-        // PUT /api/category/{id}: sửa tên, mô tả danh mục.
+        // PUT /api/categories/{id}: sửa tên, mô tả danh mục.
         put("/{id}", true, UpdateCategoryRequestDto.class,
                 exchange -> categoryService.update(
                         pathParamLong(exchange, "id"),

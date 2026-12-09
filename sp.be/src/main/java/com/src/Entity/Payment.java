@@ -146,4 +146,28 @@ public class Payment extends BaseEntity {
     public void setPaidAt(LocalDateTime paidAt) {
         this.paidAt = paidAt;
     }
+
+    // Tiền khách đưa (thanh toán tiền mặt)
+    @Column(precision = 15, scale = 2)
+    private BigDecimal receivedAmount;
+
+    public BigDecimal getReceivedAmount() {
+        return receivedAmount;
+    }
+
+    public void setReceivedAmount(BigDecimal receivedAmount) {
+        this.receivedAmount = receivedAmount;
+    }
+
+    // Tiền thối lại khách
+    @Column(precision = 15, scale = 2)
+    private BigDecimal changeAmount;
+
+    public BigDecimal getChangeAmount() {
+        return changeAmount;
+    }
+
+    public void setChangeAmount(BigDecimal changeAmount) {
+        this.changeAmount = changeAmount;
+    }
 }

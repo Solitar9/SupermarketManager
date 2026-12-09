@@ -1,5 +1,6 @@
 package com.src.Entity;
 
+import org.hibernate.annotations.ColumnDefault;
 import com.src.Entity.Base.BaseEntity;
 import com.src.Shared.Constant.DbSchemas;
 import jakarta.persistence.Column;
@@ -80,5 +81,31 @@ public class OrderItem extends BaseEntity {
 
     public void setUnitPrice(BigDecimal unitPrice) {
         this.unitPrice = unitPrice;
+    }
+
+    // Giá niêm yết lúc bán, lớn hơn unitPrice khi đang giảm giá
+    @ColumnDefault("0")
+    @Column(nullable = false, precision = 15, scale = 2)
+    private BigDecimal originalPrice = BigDecimal.ZERO;
+
+    public BigDecimal getOriginalPrice() {
+        return originalPrice;
+    }
+
+    public void setOriginalPrice(BigDecimal originalPrice) {
+        this.originalPrice = originalPrice;
+    }
+
+    // Tổng giá vốn của số hàng trong dòng, ghi lúc thanh toán theo các lô đã xuất
+    @ColumnDefault("0")
+    @Column(nullable = false, precision = 15, scale = 2)
+    private BigDecimal costAmount = BigDecimal.ZERO;
+
+    public BigDecimal getCostAmount() {
+        return costAmount;
+    }
+
+    public void setCostAmount(BigDecimal costAmount) {
+        this.costAmount = costAmount;
     }
 }

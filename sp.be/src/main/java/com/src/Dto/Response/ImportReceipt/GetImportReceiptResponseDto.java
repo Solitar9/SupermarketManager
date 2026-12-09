@@ -1,16 +1,16 @@
 package com.src.Dto.Response.ImportReceipt;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
-// Thông tin phiếu nhập trả về ở danh sách (kèm người tạo và thời gian tạo)
+// Phiếu nhập trong danh sách
 public class GetImportReceiptResponseDto {
-
     private Long id;
     private String code;
     private String supplierName;
     private String note;
     private BigDecimal totalAmount;
-    private String createdAt;
+    private LocalDateTime createdAt;
     private Long createdById;
     private String createdByName;
 
@@ -54,11 +54,11 @@ public class GetImportReceiptResponseDto {
         this.totalAmount = totalAmount;
     }
 
-    public String getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(String createdAt) {
+    public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 

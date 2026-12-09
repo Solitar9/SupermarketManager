@@ -1,7 +1,9 @@
 package com.src.Dto.Response.ImportReceipt;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
+// Dòng phiếu nhập
 public class GetImportReceiptItemResponseDto {
     private Long id;
     private Long productId;
@@ -11,6 +13,7 @@ public class GetImportReceiptItemResponseDto {
     private Integer quantity;
     private BigDecimal importPrice;
     private BigDecimal totalPrice;
+    private LocalDate expiryDate;
 
     public Long getId() {
         return id;
@@ -74,5 +77,13 @@ public class GetImportReceiptItemResponseDto {
 
     public void setTotalPrice(BigDecimal totalPrice) {
         this.totalPrice = totalPrice;
+    }
+
+    public LocalDate getExpiryDate() {
+        return expiryDate;
+    }
+
+    public void setExpiryDate(LocalDate expiryDate) {
+        this.expiryDate = expiryDate;
     }
 }

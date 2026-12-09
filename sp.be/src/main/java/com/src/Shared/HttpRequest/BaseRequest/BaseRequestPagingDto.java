@@ -6,7 +6,7 @@ import java.util.List;
 // Tham số phân trang và tìm kiếm dùng chung cho các API lấy danh sách
 public class BaseRequestPagingDto {
 
-    private int pageSize;
+    private int pageSize = PagingExtension.DEFAULT_PAGE_SIZE; // không truyền thì lấy tất cả
     private int pageNumber; // bắt đầu từ 1
     private String keyword;
     private List<String> sort = new ArrayList<>();
